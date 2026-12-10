@@ -6,11 +6,20 @@
 <title>Album Currency</title>
 <style>
   body {
-    font-family: Arial, sans-serif;
-    background: #f9f9f9;
-    padding: 20px;
-  }
-  h1 {
+  font-family: Arial, sans-serif;
+  background-color: #f9f9f9;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)),
+    url("https://media.istockphoto.com/id/525242167/vector/money-sketch-drawing-collection.jpg?s=1024x1024&w=is&k=20&c=cSC3AS7zcbOlUVOf8AQyRpsbIIkbhuxH8mnwA3qGCy4=");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 {
     text-align: center;
   }
   .controls {
@@ -33,7 +42,7 @@
     justify-content: center;
   }
   .note-card {
-    background: white;
+    background: rgb(12, 1, 1);
     border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     width: 250px;
@@ -54,11 +63,12 @@
     display: block;
     font-size: 1.1em;
   }
+  
 </style>
 </head>
 <body>
 
-<h1>Galeria e Banknoteve</h1>
+<h1>Money Collection</h1>
 
 <div class="controls">
   <select id="continentFilter">
@@ -83,17 +93,17 @@ const notes = [
   { country: "Albania (OLD)", continent: "Europe", image: "https://worbes-verlag.de/out/pictures/master/product/1/albanien-10leke-1976_p043(1).jpg" },
   { country: "Albania (OLD)", continent: "Europe", image: "https://en.numista.com/catalogue/photos/albanie/626b7c56d7d3c2.20237791-original.jpg" },
   { country: "Albania", continent: "Europe", image: "https://en.numista.com/catalogue/photos/albanie/5f5ea821925cb5.04102949-original.jpg" },
-  { country: "Angola", continent: "Africa", image: "https://images.search.yahoo.com/search/images;_ylt=AwrFCP7y2rNqTwIAgRdXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=angola+200+kwanzaa&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fimg.ma-shops.de%2Fheiler%2Fpic%2F50636_149.jpg" },
+  { country: "Angola", continent: "Africa", image: "https://en.numista.com/catalogue/photos/angola/62e2f13d43c7d8.41737982-original.jpg" },
   { country: "Argentina", continent: "South America", image: "https://tse2.mm.bing.net/th?id=OIP.-L3BWdh1nV37lSQsmr_6vgHaDH&pid=Api&P=0&h=220" },
   { country: "Australia", continent: "Oceania", image: "https://www.leftovercurrency.com/app/uploads/2017/05/5-australian-dollars-banknote-series-2016-obverse-1.jpg" },
   { country: "Austo-Hungaria (OLD)", continent: "Europe", image: "https://c8.alamy.com/comp/2T8XDW5/banknote-2-crowns-rudolf-rssler-1864-1934-artist-austro-hungarian-bank-mint-authority-josef-pfeiffer-1864-1915-artist-05081914-paper-printing-width-112-mm-height-68-mm-mint-vienna-mint-territory-austria-hungary-empire-kingdom-1804-06-1918-world-war-1-finance-coat-of-arms-as-symbol-of-the-state-etc-woman-bank-note-money-the-vienna-collection-2T8XDW5.jpg" },
-  { country: "Azerbaijan", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=AwrErokI3LNqUwIACitXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=Azerbaijan+1+manat&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbarcelonanumismatic.com%2Fwp-content%2Fuploads%2F2022%2F11%2F1E7C92AF-F8C5-42FB-BDD2-F645DC4AB1D7.jpg" },
-  { country: "Bahamas", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=AwrFYgjM3LNqIAIAGc9XNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=bahamas+1%2F2+dollar+bill&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fwww.fdcollector.com%2Fwp-content%2Fuploads%2F2024%2F05%2Fbahamas-1-2-dollar-50-cents-2019-7472.jpg" },
-  { country: "Bahrain", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=AwrFBhor3bNqPgIAAlZXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=bahrain+1%2F2+dinar&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fwww.leftovercurrency.com%2Fapp%2Fuploads%2F2017%2F12%2Fbahrain-half-dinar-banknote-fourth-issue-obverse-1.jpg" },
-  { country: "Bangladesh", continent: "Asia", image: "https://i.usacoinbook.com/img/main/1/1/11/16453972475798e73c8738a4n.jpg" },
+  { country: "Azerbaijan", continent: "Asia", image: "https://barcelonanumismatic.com/wp-content/uploads/2022/11/1E7C92AF-F8C5-42FB-BDD2-F645DC4AB1D7.jpg" },
+  { country: "Bahamas", continent: "Central America", image: "https://tse1.mm.bing.net/th/id/OIP.s1fr4mghvE4OJ6PvV1IK8QAAAA?r=0&pid=Api&h=220&P=0" },
+  { country: "Bahrain", continent: "Asia", image: "https://www.leftovercurrency.com/app/uploads/2017/12/bahrain-half-dinar-banknote-fourth-issue-obverse-1.jpg" },
+  { country: "Bangladesh", continent: "Asia", image: "https://en.numista.com/catalogue/photos/bangladesh/626c2850a0ef84.86496033-original.jpg" },
   { country: "Belarus (OLD)", continent: "Europe", image: "https://en.numista.com/catalogue/photos/bielorussie/62a0cab04ff2a4.74831074-original.jpg" },
   { country: "Belarus", continent: "Europe", image: "https://en.numista.com/catalogue/photos/bielorussie/5eb3534b0bbda4.60164515-original.jpg" },
-  { country: "Belize", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=AwrEs2x.3bNqTAIAoWVXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=belize+2+dollar&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbanknotenews.com%2Fwp-content%2Fuploads%2F2025%2F01%2FBelize_CBB_2_dollars_2025.02.01_B331a_PNL_FA_291501_f.jpg" },
+  { country: "Belize", continent: "Central America", image: "https://banknotenews.com/wp-content/uploads/2025/01/Belize_CBB_2_dollars_2025.02.01_B331a_PNL_FA_291501_f.jpg" },
   { country: "Bhutan", continent: "Asia", image: "https://en.numista.com/catalogue/photos/bhoutan/63fdf88d40e406.11700922-original.jpg" },
   { country: "Bosnia and Herzegovina (OLD)", continent: "Europe", image: "https://tse3.mm.bing.net/th/id/OIP.EY4fRDPIHJykTbRRgqN4mAHaDt?pid=Api&P=0&h=220" },
   { country: "Bosnia and Herzegovina", continent: "Europe", image: "https://banknoteindex.com/images/notes/submitted/61582_A.jpg" },
@@ -108,32 +118,32 @@ const notes = [
   { country: "China (OLD)", continent: "Asia", image: "https://en.numista.com/catalogue/photos/chine/62ca886b9442d1.43867916-original.jpg" },
   { country: "China", continent: "Asia", image: "https://www.leftovercurrency.com/wp-content/uploads/2017/07/5-chinese-yuan-banknote-mao-obverse-1.jpg" },
   { country: "Colombia (OLD)", continent: "South America", image: "https://en.numista.com/catalogue/photos/colombie/62cbfefb8537c3.55667723-original.jpg" },
-  { country: "Colombia", continent: "South America", image: "https://images.search.yahoo.com/search/images;_ylt=Awrij14d3rNqVwIAuWFXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=colombia+2+mul+pesos&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fwww.maxstern.com.au%2Fassets%2Ffull%2F1011961.jpg%3F20230215164135" },
+  { country: "Colombia", continent: "South America", image: "https://tse1.mm.bing.net/th/id/OIP.4VvtZTTfaiiPsRaUSrm--QHaEA?r=0&pid=Api&h=220&P=0" },
   { country: "Congo", continent: "Africa", image: "https://en.numista.com/catalogue/photos/democratic_republic_congo_period/653ab9b8168d45.88091461-original.jpg" },
-  { country: "Costa Rica", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=AwrE.sxr3rNqtQIAEX1XNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=costa+rica+1000+colones&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fen.numista.com%2Fcatalogue%2Fphotos%2Fcosta_rica%2F5ebb109e0a6251.73597979-original.jpg" },
+  { country: "Costa Rica", continent: "Central America", image: "https://en.numista.com/catalogue/photos/costa_rica/5ebb109e0a6251.73597979-original.jpg" },
   { country: "Croatia (OLD)", continent: "Europe", image: "https://www.leftovercurrency.com/app/uploads/2021/01/25-dinara-banknote-republic-of-croatia-obverse-1.jpg" },
   { country: "Croatia", continent: "Europe", image: "https://www.foreigncurrencyandcoin.com/wp-content/uploads/2018/12/products-16116.jpg" },
   { country: "Cuba", continent: "South America", image: "https://www.foreigncurrencyandcoin.com/wp-content/uploads/2018/12/products-28728.jpg" },
   { country: "Denmark", continent: "Europe", image: "https://www.leftovercurrency.com/app/uploads/1970/01/50-danish-kroner-banknote-bridges-of-denmark-series-obverse-1.jpg" },
-  { country: "Djibouti", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=A2RSoKfq3rNq1wIAyq.JzbkF;_ylc=X1MDOTYwNjI4NTcEX3IDMgRhY3RuA2tleWJvYXJkBGZyA21jYWZlZQRmcjIDc2ItdG9wBGdwcmlkA1c4MUd2bUJ5U0FLYWRLbHFoWEl5WEEEbl9yc2x0AzAEbl9zdWdnAzEEb3JpZ2luA2ltYWdlcy5zZWFyY2gueWFob28uY29tBHBvcwMwBHBxc3RyAwRwcXN0cmwDMARxc3RybAMxNwRxdWVyeQNkaWpib3V0aSUyMDQwJTIwZnJhbmMEc2VjA3NlYXJjaARzbGsDYnV0dG9uBHQyA3NlYXJjaAR0NANrZXlib2FyZAR0X3N0bXADMTc5MDE3MjkxNg--?p=dijbouti+40+franc&fr=mcafee&fr2=sb-top&imgurl=https%3A%2F%2Fwww.leftovercurrency.com%2Fapp%2Fuploads%2F1970%2F01%2F40-djiboutian-commemorative-franc-banknote-whale-shark-obverse.jpg" },
-  { country: "Dominican Republic", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=Awriv2xv37NqPwIA.YBXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=dominican+republic+50+pesos&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fen.numista.com%2Fcatalogue%2Fphotos%2Frepublique_dominicaine%2F62f899c5042a26.06259729-original.jpg" },
-  { country: "Eastern Caribbean", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=A2RSadPw37NqAgMAqt6JzbkF;_ylc=X1MDOTYwNjI4NTcEX3IDMgRhY3RuA2tleWJvYXJkBGZyA21jYWZlZQRmcjIDc2ItdG9wBGdwcmlkA0NFZkxPT2hBU18yNkREbGpfbmI1aEEEbl9yc2x0AzAEbl9zdWdnAzAEb3JpZ2luA2ltYWdlcy5zZWFyY2gueWFob28uY29tBHBvcwMwBHBxc3RyAwRwcXN0cmwDMARxc3RybAMzMgRxdWVyeQNlYXN0ZXJuJTIwY2FyaWJiZWFuJTIwNDAlMjBkb2xsYXIlMjAyMDIzBHNlYwNzZWFyY2gEc2xrA2J1dHRvbgR0MgNzZWFyY2gEdDQDa2V5Ym9hcmQEdF9zdG1wAzE3OTAxNzMxODQ-?p=eastern+caribbean+40+dollar+2023&fr=mcafee&fr2=sb-top&imgurl=https%3A%2F%2Fnumiscenter.com%2Fwp-content%2Fuploads%2Fimported%2F6%2FEast-Caribbean-2-Dollars-2023-2024-RADAR-985589-UNC-POLYMER-Comm-40th-Year-168085829466.jpg" },
+  { country: "Djibouti", continent: "Central America", image: "https://www.leftovercurrency.com/app/uploads/1970/01/40-djiboutian-commemorative-franc-banknote-whale-shark-obverse.jpg" },
+  { country: "Dominican Republic", continent: "Central America", image: "https://www.realbanknotes.com/upload/66/Dominican_Republic_p189h_50_Pesos_Dominicanos_2022_f.jpg" },
+  { country: "Eastern Caribbean", continent: "Central America", image: "https://numiscenter.com/wp-content/uploads/imported/6/East-Caribbean-2-Dollars-2023-2024-RADAR-985589-UNC-POLYMER-Comm-40th-Year-168085829466.jpg" },
   { country: "Egypt (OLD)", continent: "Africa", image: "https://en.numista.com/catalogue/photos/egypte/5e9aa12eb32ef5.96421528-original.jpg" },
   { country: "Egypt", continent: "Africa", image: "https://en.numista.com/catalogue/photos/egypte/62ffbcf706d561.78716980-original.jpg" },
   { country: "England (OLD)", continent: "Europe", image: "https://3.bp.blogspot.com/-fFTRqznawgI/VVm_pGBrEVI/AAAAAAAAIho/uvhQ7mofcUA/s1600/England%2B5%2BPound%2BSterling%2Bnote%2B1990.jpg" },
   { country: "England (OLD)", continent: "Europe", image: "https://images3.cgb.fr/images/billets/b76/b76_2401a.jpg" },
-  { country: "England", continent: "Europe", image: "https://images.search.yahoo.com/search/images;_ylt=AwrhSyZA4LNqXQIAud5XNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=bank+of+england+5+pound+note&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbanknotenews.com%2Fwp-content%2Fuploads%2F2024%2F06%2FUnited_Kingdom_BOE_5_pounds_2023.00.00_B207a_PNL_CA04_358088_f.jpg" },
-  { country: "Eritrea", continent: "Africa", image: "https://wikiwandv2-19431.kxcdn.com/_next/image?url=https:%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2F2%2F2d%2FOne_Eritrean_Nakfa.png%2F1500px-One_Eritrean_Nakfa.png&w=1200&q=50" },
+  { country: "England", continent: "Europe", image: "https://en.numista.com/catalogue/photos/england/66a0d5fa16a4c4.62728205-original.jpg" },
+  { country: "Eritrea", continent: "Africa", image: "https://en.numista.com/catalogue/photos/erythree/6270e32149f2a5.94078499-original.jpg" },
   { country: "Ethiopia", continent: "Africa", image: "https://www.shutterstock.com/image-photo/ethiopia-5-birr-banknote-ethiopian-260nw-1608274534.jpg" },
   { country: "Europe", continent: "Europe", image: "https://img.huffingtonpost.com/asset/5c939d44240000ad064efdc7.jpeg?ops=1200_630" },
   { country: "Gambia", continent: "Africa", image: "https://en.numista.com/catalogue/photos/gambie/626b992dd45253.79565052-original.jpg" },
   { country: "Georgia", continent: "Europe", image: "https://kbcoins.in/wp-content/uploads/2022/12/9bc-1024x547.jpg" },
-  { country: "Ghana", continent: "Africa", image: "https://images.search.yahoo.com/search/images;_ylt=Awrhdojd4LNqUgIAKfZXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=ghana+10+cedis&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fen.numista.com%2Fcatalogue%2Fphotos%2Fghana%2F5f5399661e7c88.28012411-original.jpg" },
+  { country: "Ghana", continent: "Africa", image: "https://en.numista.com/catalogue/photos/ghana/5f5399661e7c88.28012411-original.jpg" },
   { country: "Greece (OLD)", continent: "Europe", image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCvHdEkZ0Jifw35Qn02VItvFIq-FPkRqb9BYJ-IF5qfe12q7TUCBWaZcOrYEJo6DhWEIcmaI_3exEWqV5pv4PvWcQQdylvXZo-uXKhJ-WGU3fwNml2wpDzkZfDG1ap_eUKS5HtIQJd9IQ/w1200-h630-p-k-no-nu/Greece+Money+Currency+5000+Greek+Drachma+banknote.jpg" },
   { country: "Guatemala", continent: "Central America", image: "https://img.ricardostatic.ch/images/f2282a44-3df5-4343-b37d-792bbbc4ba26/t_1000x750/guatemala-1-quetzal-2024-neuwertig" },
   { country: "Guinea", continent: "Africa", image: "https://www.banknote24.eu/contents/media/l_guinea-100-francs-1998-pn-35a.2-banknote24-a.jpg" },
   { country: "Guyana", continent: "South America", image: "https://www.banknote24.eu/contents/media/l_Guyana-20-dollars-1996-pn-30a-banknote24-a.jpg" },
-  { country: "Haiti", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=AwrhUKdN4bNqPQIAAVZXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=Haiti+10+dollar&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fi.pinimg.com%2Foriginals%2F80%2Fba%2F1f%2F80ba1fd04a8834c3e83964f3e2be104c.jpg" },
+  { country: "Haiti", continent: "Central America", image: "https://cdn.thecollector.com/wp-content/uploads/2025/01/sanite-belair-haitian-gourdes-banknote.jpg?width=1400&quality=70" },
   { country: "Honduras", continent: "Central America", image: "https://tse4.mm.bing.net/th/id/OIP.A17VPtxsbLD7GXWg-IQJ9AHaDU?pid=Api&P=0&h=220" },
   { country: "Hungary", continent: "Europe", image: "https://www.leftovercurrency.com/app/uploads/2018/10/1000-hungarian-forints-banknote-king-matyas-2017-obverse-1.jpg" },
   { country: "India (OLD)", continent: "Asia", image: "http://2.bp.blogspot.com/_-SN92XM0z5U/TDGR1HpiAtI/AAAAAAAAAQI/7CR2Zw6Kb6Q/s1600/scan0009.jpg" },
@@ -142,15 +152,15 @@ const notes = [
   { country: "Indonesia (OLD)", continent: "Asia", image: "https://en.numista.com/catalogue/photos/indonesie/5e99d7a6f10af6.42936566-original.jpg" },
   { country: "Indonesia", continent: "Asia", image: "https://images3.cgb.fr/images/billets/b78/b78_0098a.jpg" },
   { country: "Iran (OLD)", continent: "Asia", image: "https://img.ma-shops.com/schmuckstube/pic/4290_img_20180416_0001.jpg" },
-  { country: "Iran", continent: "Asia", image: "https://lalonjavalencianumismatica.com/wp-content/uploads/2022/12/Iran-P160-1.jpg" },
+  { country: "Iran", continent: "Asia", image: "https://platform.keesingtechnologies.com/wp-content/uploads/2021/03/Iran_CBI_50000_rials_2021.02.08_B300a_PNL_5-1_473300_f.jpg" },
   { country: "Israel", continent: "Asia", image: "https://banknotenews.com/wp-content/uploads/2022/05/Israel_BOI_20_new_shekels_2017.00.00_B442a_P65_0210367281_f.jpg" },
   { country: "Italy (OLD)", continent: "Europe", image: "https://www.leftovercurrency.com/app/uploads/2015/11/N0265-1.jpg" },
-  { country: "Jamaica", continent: "Central America", image: "https://images.search.yahoo.com/search/images;_ylt=Awrirzyt4bNqYQIAYsNXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=jamaica+%2450+banknote&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbanknotenews.com%2Fwp-content%2Fuploads%2F2022%2F05%2FJamaica_BOJ_50_dollars_2021.06.01_B251a_PNL_AA_123456_digital_f.jpg" },
+  { country: "Jamaica", continent: "Central America", image: "https://banknotenews.com/wp-content/uploads/2022/05/Jamaica_BOJ_50_dollars_2021.06.01_B251a_PNL_AA_123456_digital_f.jpg" },
   { country: "Japan", continent: "Asia", image: "https://3.bp.blogspot.com/-svMok6Vw6kk/VQ4GhN6l1cI/AAAAAAAAGro/q8TRQMy1izE/s1600/Japanese%2BCurrency%2B1000%2BYen%2Bnote%2B2004.JPG" },
-  { country: "Jordan", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=AwrhbjEl4rNqOQIASkpXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=Jordan+1+dinar&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fwww.numiscollection.com%2Fupload%2Fimage%2Fjordan-1-dinar---hussein-ibn-ali---rosefinch-of-petra---2022---serial-aa---pnew-p-image-174681-grande.jpg" },
-  { country: "Kazakhstan", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=AwrFP3KV4rNqUAIACahXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=Kazakhstan+500+tehe&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbarcelonanumismatic.com%2Fwp-content%2Fuploads%2F2024%2F01%2Fimg059-scaled.jpg" },
+  { country: "Jordan", continent: "Asia", image: "https://www.numiscollection.com/upload/image/jordan-1-dinar---hussein-ibn-ali---rosefinch-of-petra---2022---serial-aa---pnew-p-image-174681-grande.jpg" },
+  { country: "Kazakhstan", continent: "Asia", image: "https://www.advantour.com/img/kazakhstan/currency/kzt-500-front.jpg" },
   { country: "Kenya", continent: "Africa", image: "https://www.banknote24.eu/contents/media/l_kenya-50-shillings-2019-pn-new01-banknote24-a.jpg" },
-  { country: "Kuwait", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=Awrij17n4rNqRgIA.QNXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=kuwait+1%2F2+dinar&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fen.numista.com%2Fcatalogue%2Fphotos%2Fkoweit%2F63e4a9b1828c77.93883000-original.jpg" },
+  { country: "Kuwait", continent: "Asia", image: "https://en.numista.com/catalogue/photos/koweit/63e4a9b1828c77.93883000-original.jpg" },
   { country: "Kyrgyzstan (OLD)", continent: "Asia", image: "https://static.wixstatic.com/media/fca8df_25368daa7cf347869644817ec048f50b~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg" },
   { country: "Kyrgyzstan", continent: "Asia", image: "https://en.numista.com/catalogue/photos/kirghizistan/63d56dd87d6412.75223621-original.jpg" },
   { country: "Laos (OLD)", continent: "Asia", image: "https://en.numista.com/catalogue/photos/laos/6270ebafbe7996.11568256-original.jpg" },
@@ -162,7 +172,7 @@ const notes = [
   { country: "Malaysia", continent: "Asia", image: "https://images3.cgb.fr/images/billets/b97/b97_2100a.jpg" },
   { country: "Malawi", continent: "Africa", image: "https://www.banknote24.eu/contents/media/l_malawi_20_kwacha_2019_unc_pn-63e-banknote24-a.jpg" },
   { country: "Maldives", continent: "Asia", image: "https://www.leftovercurrency.com/wp-content/uploads/2018/10/5-maldivian-rufiyaa-banknote-1.jpg" },
-  { country: "Mauritania", continent: "Africa", image: "https://florianonumismatica.com.br/wp-content/uploads/2022/10/MAURITANIA-500V.jpg" },
+  { country: "Mauritania", continent: "Africa", image: "https://www.hobbyofkings.com/cdn/shop/files/8cbe1622-20b1-498a-a068-1eb55b8c7c49.jpg?v=1778131404&width=1800" },
   { country: "Mexico", continent: "North America", image: "https://fr.numista.com/catalogue/photos/mexique/5eb4822ce6efe5.28355662-original.jpg" },
   { country: "Moldova", continent: "Europe", image: "https://en.numista.com/catalogue/photos/moldavie/6270ef142d75f9.74320710-original.jpg" },
   { country: "Mongolia (OLD)", continent: "Asia", image: "https://www.numiscollection.com/upload/image/mongolia-1-tugrik-chinze-p-image-84404-grande.jpg" },
@@ -171,7 +181,7 @@ const notes = [
   { country: "Myanmar (OLD)", continent: "Asia", image: "https://en.numista.com/catalogue/photos/myanmar/5fda365891ccd8.91351087-original.jpg" },
   { country: "Myanmar", continent: "Asia", image: "https://i.ebayimg.com/thumbs/images/g/lqAAAeSwQyto2wLg/s-l500.jpg" },
   { country: "Nepal", continent: "Asia", image: "https://www.jncoins.com/tuotekuvat/1500x1500/IMG_20200205_0006.jpg" },
-  { country: "Nicaragua (OLD)", continent: "Central America", image: "https://www.numisfila.com/media/productos/nicaragua-012a-7525.jpg" },
+  { country: "Nicaragua (OLD)", continent: "Central America", image: "https://i.ebayimg.com/images/g/BmMAAOSwfjxoR1fP/s-l400.jpg" },
   { country: "Nicaragua", continent: "Central America", image: "https://tse4.mm.bing.net/th/id/OIP.a-sQLwvl0KVCzfs5vaxi-AHaD9?pid=Api&P=0&h=220" },
   { country: "Nigeria", continent: "Africa", image: "https://kbcoins.in/wp-content/uploads/2018/09/1-237-600x329.jpg" },
   { country: "North Korea", continent: "Asia", image: "https://img.ma-shops.de/heiler/pic/44738_108.jpg" },
@@ -183,7 +193,7 @@ const notes = [
   { country: "Oman", continent: "Asia", image: "https://es.numista.com/catalogue/photos/oman/650a9a00efe8d7.28998610-original.jpg" },
   { country: "Pakistan (OLD)", continent: "Asia", image: "https://fr.numista.com/catalogue/photos/pakistan/626d3d914f7215.59464772-original.jpg" },
   { country: "Pakistan", continent: "Asia", image: "https://kbcoins.in/wp-content/uploads/2021/10/3ba-1024x563.jpg" },
-  { country: "Peru", continent: "South America", image: "https://images.search.yahoo.com/search/images;_ylt=AwrEoImw47NqUQIAoeJXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=peru+10+soles+note&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fkbcoins.in%2Fwp-content%2Fuploads%2F2023%2F07%2F1aa-1024x464.jpg" },
+  { country: "Peru", continent: "South America", image: "https://en.numista.com/catalogue/photos/perou/623b67093f09a8.78233025-original.jpg" },
   { country: "Philippines", continent: "Asia", image: "https://banknotenews.com/wp-content/uploads/2020/01/Philippines_BSP_20_pesos_2019.00.00_B1084d_PNL_CJ_239121_f-1035x425.jpg" },
   { country: "Poland", continent: "Europe", image: "https://www.leftovercurrency.com/app/uploads/2016/11/20-polish-zloty-banknote-king-boleslaw-i-chrobry-obverse-1.jpg" },
   { country: "Romania", continent: "Europe", image: "https://media2.allnumis.com/1807_06586062c322619L.jpg" },
@@ -204,7 +214,7 @@ const notes = [
   { country: "Sweden", continent: "Europe", image: "https://en.numista.com/catalogue/photos/suede/63a56b1ee4cad0.52197829-original.jpg" },
   { country: "Switzerland", continent: "Europe", image: "https://thumbs.dreamstime.com/z/macro-shot-ten-swiss-francs-banknote-252619077.jpg?w=992" },
   { country: "Syria (OLD)", continent: "Asia", image: "https://banknotenews.com/wp-content/uploads/2022/12/Syria_CBS_50_syrian_pounds_2021.00.00_B636a_PNL_S-01_5597090_r.jpg" },
-  { country: "Syria", continent: "Asia", image: "https://images.search.yahoo.com/search/images;_ylt=AwrEICoi5LNqLwIAuWFXNyoA;_ylu=Y29sbwNiZjEEcG9zAzEEdnRpZAMEc2VjA3BpdnM-?p=syria+25+pounds&fr2=piv-web&type=E210US91215G0&fr=mcafee&imgurl=https%3A%2F%2Fbanknotenews.com%2Fwp-content%2Fuploads%2F2026%2F01%2FSyria_CBS_25_pounds_2025.00.00_B638a_PNL_A-04_4170342_f.jpg" },
+  { country: "Syria", continent: "Asia", image: "https://tse4.mm.bing.net/th/id/OIP.JF7COgEoHDvFPP65ieZ5uAHaDB?r=0&pid=Api&h=220&P=0" },
   { country: "Tajikistan", continent: "Asia", image: "https://www.banknote24.eu/contents/media/l_Tajikistan-10-Rubles-1994-pn-3a-Banknote24-b.jpg" },
   { country: "Thailand", continent: "Asia", image: "https://banknoteindex.com/images/notes/submitted/57465_A.jpg" },
   { country: "Transnistria", continent: "Europe", image: "https://numiscenter.com/wp-content/uploads/imported/2/TRANSNISTRIA-1-Ruble-2007-2012-RADAR-7-Digit-028-5-820-UNC-P-42b-166018935782-2.jpg" },
@@ -218,12 +228,11 @@ const notes = [
   { country: "United States of America", continent: "North America", image: "https://en.numista.com/catalogue/photos/etats-unis/5e95161eb0f5c4.82261775-original.jpg" },
   { country: "Floria Goldback", continent: "North America", image: "https://www.moneymetals.com/images/products/half-goldback-florida-obverse.jpg" },
   { country: "Uzbekistan", continent: "Asia", image: "https://www.banknote24.eu/contents/media/l_Uzbekistan-1000-som-2001-pn-82a.1-b.jpg" },
-  { country: "Venezuela", continent: "South America", image: "https://i.usacoinbook.com/img/500/1/1/12/165177491265c1afcdb13cccn.jpg" },
-  { country: "Venezuela", continent: "South America", image: "https://www.delcampe.net/static/img_large/auction/001/800/040/468_001.jpg" },
+  { country: "Venezuela", continent: "South America", image: "https://en.numista.com/catalogue/photos/venezuela/62fbc0bd2b3041.56823397-original.jpg" },
   { country: "Vietnam", continent: "Asia", image: "https://www.leftovercurrency.com/app/uploads/2019/04/5000-vietnamese-dong-banknote-type-1991-obverse-1.jpg" },
   { country: "Vietnam", continent: "Asia", image: "https://www.foreigncurrencyandcoin.com/wp-content/uploads/2018/12/products-17628.jpg" },
   { country: "Yemen", continent: "Asia", image: "https://en.numista.com/catalogue/photos/yemen/62dffcdcf0eec6.83277440-original.jpg" },
-  { country: "Yugoslavia", continent: "Europe", image: "https://static.wixstatic.com/media/fca8df_438a75b90a394e969b5b300481308efe~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg" },
+  { country: "Yugoslavia", continent: "Europe", image: "https://www.alamy.com/aggregator-api/download?url=https://c8.alamy.com/comp/BX6RJ8/money-finance-banknotes-yugoslavia-5-million-dinar-yugoslavian-peoples-BX6RJ8.jpg" },
   { country: "Zambia (OLD)", continent: "Africa", image: "https://images3.cgb.fr/images/billets/b82/b82_0086a.jpg" },
   { country: "Zambia", continent: "Africa", image: "https://en.numista.com/catalogue/photos/zambie/623ad6de0a3891.80397518-original.jpg" },
   { country: "Zimbabwe (OLD)", continent: "Africa", image: "https://richesoftheworld.com.au/wp-content/uploads/2018/10/ROW-121-B-768x378.jpg" },
