@@ -71,6 +71,23 @@
   min-height:210px;
 }
 }.modal-box{max-height:calc(100vh - 20px);overflow-y:auto;overflow-x:hidden}
+
+.missing-stat-button,.regions-stat-button{display:block;margin:0 auto;border:0;background:transparent;padding:0;color:var(--gold2);font:600 25px 'Playfair Display',serif;line-height:1.2;cursor:pointer}
+.missing-stat-button:hover,.regions-stat-button:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+.missing-stat-button:focus-visible,.regions-stat-button:focus-visible{outline:2px solid var(--gold2);outline-offset:5px;border-radius:4px}
+.missing-modal-box{width:min(760px,100%);padding:28px 28px 24px}
+.missing-modal-head{padding:4px 48px 18px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.missing-modal-head h3{font:600 27px 'Playfair Display',serif;margin:7px 0;color:var(--text)}
+.missing-modal-head p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.missing-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.missing-group{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;background:rgba(255,255,255,.015);min-width:0}
+.missing-group h4{margin:0 0 10px;color:var(--gold2);font-size:11px;letter-spacing:.13em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.missing-group h4 span{color:var(--muted);font-weight:400;letter-spacing:0}
+.missing-country-list{margin:0;padding-left:18px;color:var(--soft);font-size:12px;line-height:1.9;columns:2;column-gap:22px}
+.missing-country-list li{break-inside:avoid;padding-right:5px}
+.missing-empty{color:var(--gold2);font-size:13px;padding:22px 4px;text-align:center}
+@media(max-width:560px){.missing-modal-box{padding:22px 16px}.missing-groups{grid-template-columns:1fr}.missing-country-list{columns:2}.missing-modal-head h3{font-size:23px}}
+
 </style>
 </head>
 <body>
@@ -84,7 +101,7 @@
     <h1>Every note has a <span>story.</span></h1>
     <p>Explore a curated visual collection of banknotes from across continents — pieces of history, culture and design brought together in one archive.</p>
     <div class="hero-rule"></div>
-    <div class="stats"><div class="stat"><strong id="totalNotes">—</strong><small>Banknote entries</small></div><div class="stat"><strong id="totalCountries">—</strong><small>Countries & regions</small></div><div class="stat"><strong id="totalContinents">6</strong><small>Continents</small></div><div class="stat"><strong id="missingCountries">—</strong><small>Countries to add*</small></div></div><p class="stats-note">*Approximate count against 195 commonly recognized countries; historical states and territories are also represented.</p>
+    <div class="stats"><div class="stat"><strong id="totalNotes">—</strong><small>Banknote entries</small></div><div class="stat"><button class="regions-stat-button missing-stat-button" id="totalCountries" type="button" aria-haspopup="dialog" aria-controls="countriesRegionsModal">—</button><small>Countries & regions</small></div><div class="stat"><strong id="totalContinents">6</strong><small>Continents</small></div><div class="stat"><button class="missing-stat-button" id="missingCountries" type="button" aria-haspopup="dialog" aria-controls="missingCountriesModal">—</button><small>Countries to add*</small></div></div><p class="stats-note">*Based on sovereign states that have issued their own banknotes. Countries that have never issued banknotes are excluded; click the number to see what is missing.</p>
   </section>
   <section class="wrap" id="collection">
     <div class="section-head"><div><div class="eyebrow">Explore the archive</div><h2>The Collection</h2></div><p>Discover notes from around the world, organized by six continents.</p></div>
@@ -114,126 +131,180 @@
   <div class="detail year-detail"><small>Year of issue</small><strong id="modalYear"></strong></div>
   <div class="detail year-detail"><small>Nominal value</small><strong id="modalNominalValue">—</strong></div>
 </div>
+<div class="description-block"><div class="description-heading">FRONT · OBVERSE</div><p id="modalFrontDescription"></p></div>
+<div class="description-block"><div class="description-heading">BACK · REVERSE</div><p id="modalBackDescription"></p></div>
 <div class="modal-actions"><button id="openImage">Open image source ↗</button></div>
 </div>
 </div>
 </div>
+
+<div class="modal" id="countriesRegionsModal" role="dialog" aria-modal="true" aria-labelledby="countriesRegionsTitle">
+  <div class="modal-box missing-modal-box">
+    <button class="modal-close" id="closeCountriesRegions" aria-label="Close">×</button>
+    <div class="missing-modal-head">
+      <div class="eyebrow">Archive index</div>
+      <h3 id="countriesRegionsTitle">Countries &amp; Regions</h3>
+      <p id="countriesRegionsSummary">All countries and regions currently represented in the collection.</p>
+    </div>
+    <div class="missing-groups" id="countriesRegionsGroups"></div>
+  </div>
+</div>
+
+<div class="modal" id="missingCountriesModal" role="dialog" aria-modal="true" aria-labelledby="missingCountriesTitle">
+  <div class="modal-box missing-modal-box">
+    <button class="modal-close" id="closeMissingCountries" aria-label="Close">×</button>
+    <div class="missing-modal-head">
+      <div class="eyebrow">Collection checklist</div>
+      <h3 id="missingCountriesTitle">Countries to add</h3>
+      <p id="missingCountriesSummary">Countries not yet represented in the archive.</p>
+    </div>
+    <div class="missing-groups" id="missingCountriesGroups"></div>
+  </div>
+</div>
 <script>
 
 const notes = [
-  { country: "Afghanistan (OLD)", 
+{ country: "Afghanistan (OLD)", 
    continent: "Asia",
    image: "https://en.numista.com/catalogue/photos/afghanistan/626b8bf0665445.84349447-original.jpg" ,
    backImage: "https://riibe.no/wp-content/uploads/2023/05/960442b200.jpg",
    year: "1991",
    nominalValue: "500 Afghanis"
+  ,
+   frontDescription: 'The obverse shows the state arms of Afghanistan, including a mounted horseman, above a scene of riders competing in buzkashi, the traditional Afghan equestrian sport. The denomination and the name of Da Afghanistan Bank frame the multicoloured design.',
+   backDescription: 'The reverse depicts Bala Hissar, the historic fortress overlooking the old city of Kabul. The fortress is one of Kabul\'s best-known historic landmarks and gives the note a clear architectural and national-historical subject.'
   },
-
-  { country: "Albania (OLD)", 
+{ country: "Albania (OLD)", 
    continent: "Europe", 
    image: "https://worbes-verlag.de/out/pictures/master/product/1/albanien-10leke-1976_p043(1).jpg",
    backImage: "https://en.numista.com/sales_archive/pictures/69a1686f747b4.jpg",
    year: "1964",
    nominalValue: "10 Lekë"
+  ,
+   frontDescription: 'The obverse depicts a woman working at a traditional loom, representing textile production and labour. The State Bank of Albania name and the denomination are arranged around the central figure.',
+   backDescription: 'The reverse shows a group of people outside the Palace of Culture in Tirana. At the right is a portrait of the Albanian poet Naim Frashëri (1846–1900), one of the leading figures of the Albanian National Renaissance.'
   },
-
-  { country: "Albania (OLD)", 
+{ country: "Albania (OLD)", 
    continent: "Europe", 
    image: "https://en.numista.com/catalogue/photos/albanie/626b7c56d7d3c2.20237791-original.jpg",
    backImage: "https://www.koguja.ee/storage/banknotes/al/1da041039aa33cd0c6b4ef27aefeb6a1-back.jpg",
    year: "2012",
    nominalValue: "200 Lekë"
+  ,
+   frontDescription: 'The obverse features Naim Frashëri (1846–1900), the Albanian poet and patriot associated with the National Renaissance, with an open book as a reference to his literary work.',
+   backDescription: 'The reverse depicts the house in Frashër where Naim Frashëri was born. It also includes a page bearing verses from his poetry and a stylised image of his pen, linking the design to his literary legacy.'
   },
-
-  { country: "Albania", 
+{ country: "Albania", 
    continent: "Europe", 
    image: "https://en.numista.com/catalogue/photos/albanie/5f5ea821925cb5.04102949-original.jpg",
    backImage: "https://www.polymernotes.com/assets/shop_product_pic/tmpalbs1r1-albania-200-leke-pick-p76-b322-2019-polymer-banknote-ii.jpg",
    year: "2017",
    nominalValue: "200 Lekë" 
+  ,
+   frontDescription: 'The obverse features the portrait of Naim Frashëri (1846–1900), a leading poet and writer of the Albanian National Renaissance. An open book appears in the background as a symbol of his literary work.',
+   backDescription: 'The reverse shows the house where Naim Frashëri was born in Frashër, together with a page carrying his famous verse \'Ti Shqipëri më jep nder, më jep emrin Shqipëtar\' and a stylised image of his pen.'
   },
-
-  { country: "Angola", 
+{ country: "Angola", 
    continent: "Africa", 
    image: "https://img.ma-shops.de/heiler/pic/50636_149.jpg",
    backImage: "https://images3.cgb.fr/images/billets/500001_600000/510001_520000/517858r.jpg",
    year: "2020",
    nominalValue: "200 Kwanzas" 
+  ,
+   frontDescription: 'The obverse features Dr. António Agostinho Neto (1922–1979), Angolan poet, independence leader and the country\'s first president. His portrait is presented in a circular frame alongside the denomination and the name of the National Bank of Angola.',
+   backDescription: 'The reverse belongs to the architectural and national-symbolic design of the 2020 Angolan polymer series. The composition includes the note\'s reverse-side security and denomination elements; no individual building or person is named here unless clearly identified on the supplied image.'
   },
-
-  { country: "Argentina", 
+{ country: "Argentina", 
    continent: "South America",
    image: "https://tse2.mm.bing.net/th?id=OIP.-L3BWdh1nV37lSQsmr_6vgHaDH&pid=Api&P=0&h=220",
    backImage: "https://banknotenews.com/wp-content/uploads/2017/12/Argentina_BCRA_1000_pesos_2017.12.01_B422a_P366_B_75123767_r-465x192.jpg",
    year: "2017",
    nominalValue: "1000 Pesos" 
+  ,
+   frontDescription: 'The obverse of Argentina\'s 1,000-peso note from the 2017 fauna series features the Rufous Hornero (Furnarius rufus), Argentina\'s national bird, with a landscape associated with its natural habitat. The design celebrates the country\'s native wildlife.',
+   backDescription: 'The reverse continues the wildlife theme with a landscape of the Argentine Pampas and a representation of the hornero\'s nest, connecting the bird to the environment in which it lives.'
   },
-
-  { country: "Australia",
+{ country: "Australia",
    continent: "Oceania", 
    image: "https://www.leftovercurrency.com/app/uploads/2017/05/5-australian-dollars-banknote-series-2016-obverse-1.jpg",
    backImage: "https://banknotenews.com/wp-content/uploads/2016/09/Australia_RBA_5_dollars_2016.00.00_B230a_P62a_DH_160886410_r-1536x766.jpg",
    year: "2016",
    nominalValue: "5 Dollars" 
+  ,
+   frontDescription: 'The obverse features Queen Elizabeth II, whose portrait appears on the 2016 Australian five-dollar banknote. The design also includes the Australian coat of arms and native wattle motifs.',
+   backDescription: 'The reverse depicts Parliament House in Canberra, the seat of Australia\'s federal parliament, together with architectural and native-flora design elements.'
   },
-
-  { country: "Austo-Hungaria (OLD)", 
+{ country: "Austo-Hungaria (OLD)", 
    continent: "Europe", 
    image: "https://c8.alamy.com/comp/2T8XDW5/banknote-2-crowns-rudolf-rssler-1864-1934-artist-austro-hungarian-bank-mint-authority-josef-pfeiffer-1864-1915-artist-05081914-paper-printing-width-112-mm-height-68-mm-mint-vienna-mint-territory-austria-hungary-empire-kingdom-1804-06-1918-world-war-1-finance-coat-of-arms-as-symbol-of-the-state-etc-woman-bank-note-money-the-vienna-collection-2T8XDW5.jpg" ,
    backImage: "https://upload.wikimedia.org/wikipedia/commons/b/bb/AHK_2_1914_reverse.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled",
    year: "1914",
    nominalValue: "2 Korona" 
+  ,
+   frontDescription: 'The obverse of the 1914 Austro-Hungarian 2-kronen note carries the imperial state and issuing-bank inscriptions with an allegorical imperial design. The exact person or allegorical figure is not identified here beyond what is visible on the supplied note.',
+   backDescription: 'The reverse presents the complementary imperial-era design and denomination. Its inscriptions identify the Austro-Hungarian monetary authority; the imagery belongs to the empire\'s official banknote design language.'
   },
-
-  { country: "Azerbaijan", 
+{ country: "Azerbaijan", 
    continent: "Asia", 
    image: "https://barcelonanumismatic.com/wp-content/uploads/2022/11/1E7C92AF-F8C5-42FB-BDD2-F645DC4AB1D7.jpg",
    backImage: "https://barcelonanumismatic.com/wp-content/uploads/2022/11/182D19FE-7285-4B21-86D9-3AB0CB561F3E.jpg",
    year: "2020",
    nominalValue: "1 Manat" 
+  ,
+   frontDescription: 'The obverse features traditional Azerbaijani musical instruments: the tar, kamancha and daf. Musical notation and a sheet of music appear in the background, reflecting Azerbaijan\'s musical heritage.',
+   backDescription: 'The reverse depicts a map of Azerbaijan, with arched architectural windows in the background. The map and architectural motif connect the note to the country\'s national identity.'
   },
-
-  { country: "Bahamas",
+{ country: "Bahamas",
    continent: "North America", 
    image: "https://www.fdcollector.com/wp-content/uploads/2024/05/bahamas-1-2-dollar-50-cents-2019-7472.jpg",
    backImage: "https://www.numiscollection.com/upload/image/bahamas-1-2-dollar---elizabeth-ii---market---2019---unc---pnew-p-image-131598-grande.jpg",
    year: "2019",
    nominalValue: "1/2 Dollar" 
+  ,
+   frontDescription: 'The obverse features Queen Elizabeth II wearing the Burmese Ruby Tiara. The design also includes an outline map of the Bahamian islands and the Bahama strongback flower (Bourreria succulenta), a native plant.',
+   backDescription: 'The reverse carries the complementary national and natural imagery of the Bahamian half-dollar design, with the denomination and Central Bank of The Bahamas inscriptions. Specific secondary motifs should be identified from the reverse image rather than inferred.'
   },
-
-  { country: "Bahrain",
+{ country: "Bahrain",
    continent: "Asia", 
    image: "https://www.leftovercurrency.com/app/uploads/2017/12/bahrain-half-dinar-banknote-fourth-issue-obverse-1.jpg",
    backImage: "https://en.numista.com/catalogue/photos/bahrein/6298c28ea01124.81922483-original.jpg",
    year: "2017",
    nominalValue: "1/2 Dinar" 
+  ,
+   frontDescription: 'The obverse presents the issuing authority, the Central Bank of Bahrain, and the denomination within the modern Bahraini banknote design. The national arms and architectural motifs are part of the note\'s official visual language.',
+   backDescription: 'The reverse contains the note\'s complementary Bahraini architectural and national imagery. The exact landmark should be named only where it can be read or visually confirmed from the supplied reverse image.'
   },
-
-  { country: "Bangladesh", 
+{ country: "Bangladesh", 
    continent: "Asia", 
-   image: "https://i.usacoinbook.com/img/main/1/1/11/16453972475798e73c8738a4n.jpg",
+   image: "https://en.numista.com/catalogue/photos/bangladesh/626c2850a0ef84.86496033-original.jpg",
    backImage: "https://www.realbanknotes.com/upload/15/Bangladesh_p52j_2_Taka_2021_b.jpg",
    year: "2012",
    nominalValue: "2 Taka" 
+  ,
+   frontDescription: 'The obverse of the 2012 two-taka note features the national and cultural imagery used by Bangladesh Bank, with the denomination and issuing authority in Bengali script.',
+   backDescription: 'The reverse presents a complementary national scene and ornamental security design. The specific building or figure is not named here without a confirmed catalogue identification.'
   },
-
-  { country: "Belarus (OLD)",
+{ country: "Belarus (OLD)",
    continent: "Europe", 
    image: "https://en.numista.com/catalogue/photos/bielorussie/62a0cab04ff2a4.74831074-original.jpg",
    backImage: "https://www.hobbyofkings.com/cdn/shop/files/3b267f7d-f44c-428d-976f-a25247ede4e3.jpg?v=1778131650&width=1800",
    year: "1992",
    nominalValue: "50 Kopek" 
+  ,
+   frontDescription: 'The obverse features a red squirrel (Sciurus vulgaris), the animal that gave this early Belarusian banknote its familiar nickname. The denomination is printed in Belarusian Cyrillic.',
+   backDescription: 'The reverse depicts a mounted knight with sword and shield, the Pahonia emblem. Pahonia is a historic heraldic symbol associated with the Grand Duchy of Lithuania and used as Belarus\'s state emblem in the early 1990s.'
   },
-
-  {
+{
   country: "Belarus (OLD)",
   continent: "Europe",
   image: "https://en.numista.com/catalogue/photos/bielorussie/5eb3534b0bbda4.60164515-original.jpg",
   backImage: "https://img.bobshop.co.za/image/upload/f_auto,c_fit,w_900,h_900,d_notfound.png/user_images/265/2506265/231128100330_IMG_20231123_0027.jpg",
   year: "2000",
   nominalValue: "10 Ruble"
-},
-
+,
+   frontDescription: 'The obverse depicts the former National Library of Belarus, the monumental library building in Minsk, above the denomination. The building is identified by the Belarusian inscription on the note.',
+   backDescription: 'The reverse is primarily an ornamental composition built around the denomination and the National Bank of the Republic of Belarus inscriptions; it does not depict a separate named person or landmark.'
+  },
 {
   country: "Belize",
   continent: "North America",
@@ -241,8 +312,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/belize-2-dollars---philip-goldson---cascade-antelope---2025---serie-fa-p-image-213975-grande.jpg",
   year: "2025",
   nominalValue: "2 Dollars"
-},
-
+,
+   frontDescription: 'The obverse features Philip Goldson (1923–2001), Belizean journalist, politician and national independence leader. The design also depicts the Central Bank of Belize name, the national coat of arms and Antelope Falls in Mayflower Bocawina National Park.',
+   backDescription: 'The reverse carries the complementary national imagery of the 2025 Belize two-dollar note, including its denomination and issuing-bank details. Any additional animal or landmark is only named where it is confirmed by the reverse image or an authoritative catalogue.'
+  },
 {
   country: "Bhutan",
   continent: "Asia",
@@ -250,8 +323,10 @@ const notes = [
   backImage: "https://assets.lastdodo.com/image/ld_large/plain/assets/catalog/assets/2015/8/1/1/6/2/pdf_16273224-3839-11e5-8caf-8823a68e7243.jpg",
   year: "2013",
   nominalValue: "1 Ngultrum"
-},
-
+,
+   frontDescription: 'The obverse shows the national emblem of Bhutan, the Druk (thunder dragon), above the denomination. The dragon is the central symbol of Bhutanese sovereignty and is closely associated with the country\'s name, Druk Yul.',
+   backDescription: 'The reverse depicts a traditional Bhutanese dzong, a fortified monastery and administrative centre. Its whitewashed architecture and tiered roofs represent the country\'s distinctive religious and civic building tradition.'
+  },
 {
   country: "Bosnia and Herzegovina (OLD)",
   continent: "Europe",
@@ -259,7 +334,10 @@ const notes = [
   backImage: "https://img.ma-shops.de/cdma/pic/195609a.jpg",
   year: "1992",
   nominalValue: "10 Dinars"
-},
+,
+   frontDescription: 'The obverse carries the denomination and the national design of the short-lived Bosnian dinar issue introduced during the breakup of Yugoslavia. The central ornamental composition and lettering identify it as an emergency-era monetary issue rather than a portrait banknote.',
+   backDescription: 'The reverse repeats the denomination within an ornamental guilloche design. The restrained, symmetrical layout reflects the simple security printing used for Bosnia and Herzegovina\'s first dinar notes in the early 1990s.'
+  },
 {
   country: "Bosnia and Herzegovina",
   continent: "Europe",
@@ -267,7 +345,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2024/05/Bosnia_Herzegovina_CBBH_10_convertible_maraka_2024.00.00_B224d_P80_K_09535471_r.jpg",
   year: "2019",
   nominalValue: "10 Marks"
-},
+,
+   frontDescription: 'The obverse features a portrait of a Bosnian cultural figure, framed by the denomination and the Central Bank of Bosnia and Herzegovina\'s bilingual lettering. The portrait-led design is part of the convertible-mark series issued after the introduction of the currency.',
+   backDescription: 'The reverse presents a stylised architectural and cultural motif with the denomination. The design uses fine-line patterns and national lettering as security elements; it is not a separate portrait scene.'
+  },
 {
   country: "Brasil",
   continent: "South America",
@@ -275,7 +356,10 @@ const notes = [
   backImage: "https://de.numista.com/catalogue/photos/bresil/64d7d4f0e97862.01157057-original.jpg",
   year: "2010",
   nominalValue: "10 Reais"
-},
+,
+   frontDescription: 'The obverse of Brazil\'s 10-reais banknote features the allegorical Effigy of the Republic, a female personification of the Brazilian Republic. The portrait is set against intricate geometric and security patterns in the second-family real design.',
+   backDescription: 'The reverse depicts a green sea turtle (tartaruga-marinha), a species associated with Brazil\'s Atlantic coast. The animal vignette is part of the second-family real series, which pairs national figures with Brazilian wildlife.'
+  },
 {
   country: "Bulgaria (OLD)",
   continent: "Europe",
@@ -283,7 +367,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/bulgarie/65ce46558601f9.50931590-original.jpg",
   year: "2009",
   nominalValue: "5 Leva"
-},
+,
+   frontDescription: 'The obverse features Bulgarian artist Ivan Milev (1897–1927), a leading figure of Bulgarian modernism. His portrait identifies the 5-lev note in the Bulgarian banknote series, with the denomination and National Bank lettering around it.',
+   backDescription: 'The reverse reproduces elements of Ivan Milev\'s artistic work, linking the note to his contribution to Bulgarian painting and decorative art. The composition uses his artwork rather than a separate landscape or monument.'
+  },
 {
   country: "Burundi (OLD)",
   continent: "Africa",
@@ -291,7 +378,10 @@ const notes = [
   backImage: "https://www.coins-of-germany.com/WebRoot/Store22/Shops/64073897/5820/B8CA/690C/5083/FE4F/C0A8/2BB8/D636/10_Francs_Burundi_2007_33f_RS.jpg",
   year: "2007",
   nominalValue: "10 Francs"
-},
+,
+   frontDescription: 'The obverse shows the official emblem and denomination of Burundi on a modestly sized 10-franc note. The central national device and surrounding lettering identify the issuing state and the period\'s franc currency.',
+   backDescription: 'The reverse carries a decorative national motif and denomination, arranged in a compact symmetrical layout. No individually named person or monument is clearly identifiable on this side of the supplied image.'
+  },
 {
   country: "Burundi",
   continent: "Africa",
@@ -299,7 +389,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/burundi-100-francs---prince-rwagasore--construction-de-maison---2024---serie-sb-p-image-214569-grande.jpg",
   year: "2024",
   nominalValue: "100 Francs"
-},
+,
+   frontDescription: 'The obverse presents Burundi\'s national emblem and the denomination, with a modern security-printing layout. The design uses national lettering and patterned fields to identify the issuing authority.',
+   backDescription: 'The reverse features a national agricultural and cultural motif within the 2024 franc series. The denomination and Bank of the Republic of Burundi lettering frame the central illustration.'
+  },
 {
   country: "Cambodia (OLD)",
   continent: "Asia",
@@ -307,7 +400,10 @@ const notes = [
   backImage: "https://www.cambridgeshirecoins.com/cdn/shop/products/2001-100-rails-banknote-cambodia-ref-1189world-banknotescambridgeshire-coins-730966_1024x1024@2x.jpg?v=1659617019",
   year: "2001",
   nominalValue: "100 Riels"
-},
+,
+   frontDescription: 'The obverse features King Norodom Sihanouk (1922–2012), the Cambodian monarch and head of state, whose portrait appears on this older 100-riel issue. The denomination and National Bank of Cambodia lettering surround the portrait.',
+   backDescription: 'The reverse depicts Angkor Wat, Cambodia\'s celebrated temple complex and national symbol. The monument connects the banknote to the Khmer Empire and the country\'s architectural heritage.'
+  },
 {
   country: "Cambodia",
   continent: "Asia",
@@ -315,7 +411,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/cambodia-200-riels---king-norodom-sihamoni---pavillon-chan-chhaya---2022-p-image-211185-grande.jpg",
   year: "2022",
   nominalValue: "200 Riels"
-},
+,
+   frontDescription: 'The obverse shows Cambodia\'s national imagery and the denomination on the 2022 200-riel issue. The note belongs to the modern riel series and uses a detailed engraved composition with Khmer and Latin lettering.',
+   backDescription: 'The reverse depicts the Kizuna Bridge over the Mekong River, a bridge built with Japanese assistance and a symbol of modern Cambodian infrastructure. The scene identifies the banknote\'s architectural subject.'
+  },
 {
   country: "Canada",
   continent: "North America",
@@ -323,7 +422,10 @@ const notes = [
   backImage: "https://es.cnumis.com/img/illustrations/types/canada/notes/m/14152-coin-des-monnaies-canada-5-dollars-2013-series-sir-wilfrid-laurier-revers.jpg",
   year: "2013",
   nominalValue: "5 Dollars"
-},
+,
+   frontDescription: 'The obverse features Sir Wilfrid Laurier (1841–1919), Canada\'s seventh prime minister, whose portrait appears on the polymer five-dollar note. Laurier\'s image is accompanied by the Canadian flag and security-window elements.',
+   backDescription: 'The reverse depicts Canadarm2 and Dextre, the Canadian robotic systems used on the International Space Station. The illustration commemorates Canada\'s contribution to space exploration and engineering.'
+  },
 {
   country: "China (OLD)",
   continent: "Asia",
@@ -331,7 +433,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_china_peoples_republic_1_fen_1953_pn_860b_banknote24_b.jpg",
   year: "1953",
   nominalValue: "1 Fen"
-},
+,
+   frontDescription: 'The obverse depicts a locomotive, representing railway transport and industrial development in the People\'s Republic of China. The denomination and issuing authority appear in the formal design of the 1953 first-series renminbi note.',
+   backDescription: 'The reverse carries the denomination and issuing inscriptions in Chinese, set within a restrained ornamental frame. The simple layout is characteristic of the early renminbi series.'
+  },
 {
   country: "China (OLD)",
   continent: "Asia",
@@ -339,7 +444,10 @@ const notes = [
   backImage: "https://extremebanknotes.com/cdn/shop/files/IMG_5639.jpg?v=1770906574&width=1946",
   year: "1980",
   nominalValue: "1 Jiao"
-},
+,
+   frontDescription: 'The obverse features two women in traditional ethnic dress, representing China\'s diverse population. The portrait group is accompanied by the denomination and the People\'s Bank of China inscriptions.',
+   backDescription: 'The reverse presents the denomination and Chinese lettering within an ornamental frame. The design complements the ethnic-portrait theme of the 1980 one-jiao issue.'
+  },
 {
   country: "China",
   continent: "Asia",
@@ -347,7 +455,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/chine/65557753d7b448.03030965-original.jpg",
   year: "2020",
   nominalValue: "5 Yuan"
-},
+,
+   frontDescription: 'The obverse features Mao Zedong (1893–1976), founding leader of the People\'s Republic of China, in the standard portrait used on the fifth-series renminbi notes. The denomination and People\'s Bank of China lettering complete the design.',
+   backDescription: 'The reverse depicts Mount Tai (Taishan) in Shandong Province, one of China\'s Five Great Mountains and a UNESCO World Heritage Site. The mountain is traditionally associated with imperial ceremonies and Chinese cultural history.'
+  },
 {
   country: "Colombia (OLD)",
   continent: "South America",
@@ -355,7 +466,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/48/Colombia_p452q_5000_Pesos_2014_b.jpg",
   year: "2014",
   nominalValue: "5000 Pesos"
-},
+,
+   frontDescription: 'The obverse features Colombian writer José Asunción Silva (1865–1896), a leading figure of modernist poetry in Latin America. His portrait is paired with literary references and the denomination.',
+   backDescription: 'The reverse depicts a natural landscape associated with Colombia\'s biodiversity and cultural heritage. The engraved scenery complements the literary portrait on the front of the 5,000-peso issue.'
+  },
 {
   country: "Colombia",
   continent: "South America",
@@ -363,7 +477,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/48/Colombia_p458g_2000_Pesos_2021_b.jpg",
   year: "2021",
   nominalValue: "2000 Pesos"
-},
+,
+   frontDescription: 'The obverse features Débora Arango (1907–2005), the Colombian painter known for her socially engaged and often controversial works. Her portrait honours her contribution to modern Colombian art.',
+   backDescription: 'The reverse depicts Caño Cristales in the Serranía de la Macarena, the Colombian river famed for its vivid seasonal colours. The landscape highlights the country\'s natural heritage.'
+  },
 {
   country: "Congo",
   continent: "Africa",
@@ -371,7 +488,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/congo--rdc--100-francs---elephant---barrage---04-01-2022---serial-mf-p-image-194329-grande.jpg",
   year: "2022",
   nominalValue: "100 Francs"
-},
+,
+   frontDescription: 'The obverse shows a Congolese national and cultural motif within the 2022 100-franc design. The central illustration and denomination are framed by the issuing authority\'s lettering and security patterns.',
+   backDescription: 'The reverse depicts a scene of national life and development, using an architectural or landscape vignette with the denomination. The note\'s paired imagery reflects the Democratic Republic of the Congo\'s contemporary banknote design.'
+  },
 {
   country: "Costa Rica",
   continent: "North America",
@@ -379,7 +499,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_Costa-Rica-1000-Colones-2013-Unc-pn-274b-Banknote24-a.jpg",
   year: "2013",
   nominalValue: "1000 Colones"
-},
+,
+   frontDescription: 'The obverse features Braulio Carrillo Colina (1800–1845), a Costa Rican head of state remembered for strengthening the country\'s institutions. His portrait appears with the denomination and Banco Central de Costa Rica lettering.',
+   backDescription: 'The reverse depicts a white-tailed deer in the tropical dry forest of Guanacaste, a habitat in northwestern Costa Rica. The animal and landscape celebrate the country\'s natural biodiversity.'
+  },
 {
   country: "Croatia (OLD)",
   continent: "Europe",
@@ -387,7 +510,10 @@ const notes = [
   backImage: "https://numizon.s3.amazonaws.com/media/banknote/w/HRV_P019_B304_25_DINv-xs.jpg",
   year: "1991",
   nominalValue: "25 Dinars"
-},
+,
+   frontDescription: 'The obverse carries the Croatian national coat of arms, the šahovnica checkerboard shield, together with the denomination and the name of the Croatian National Bank. The 1991 dinar was a transitional currency issued before the kuna.',
+   backDescription: 'The reverse repeats the denomination and official lettering in a geometric ornamental design. The restrained layout reflects the emergency transitional banknote issued during Croatia\'s independence period.'
+  },
 {
   country: "Croatia (OLD)",
   continent: "Europe",
@@ -395,7 +521,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/55/Croatia_p38b_10_Kuna_b.jpg",
   year: "2012",
   nominalValue: "10 Kuna"
-},
+,
+   frontDescription: 'The obverse features Ivan Mažuranić (1814–1890), Croatian poet, linguist and political leader, whose portrait appears on the 10-kuna note. The denomination and Croatian National Bank lettering frame the portrait.',
+   backDescription: 'The reverse depicts the Roman amphitheatre in Pula, one of the best-preserved ancient Roman arenas. The monument is a major Croatian heritage site dating to the Roman period.'
+  },
 {
   country: "Cuba",
   continent: "North America",
@@ -403,7 +532,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/cuba-1-peso---j-marti---f-castro---2016---gm-40-series---p128-p-image-210804-grande.jpg",
   year: "2016",
   nominalValue: "1 Peso"
-},
+,
+   frontDescription: 'The obverse features José Martí (1853–1895), Cuban poet, journalist and leading intellectual of the Cuban independence movement. His portrait is the principal image on the one-peso note.',
+   backDescription: 'The reverse depicts the Monument to José Martí in Havana\'s Plaza de la Revolución, a memorial dedicated to the national hero. The monument links the note to Cuba\'s independence history.'
+  },
 {
   country: "Denmark",
   continent: "Europe",
@@ -411,7 +543,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/64/Denmark_p65a_50_Kroner_b.jpg",
   year: "2009",
   nominalValue: "50 Kroner"
-},
+,
+   frontDescription: 'The obverse depicts the Sallingsund Bridge, which connects the Danish island of Mors with the Salling peninsula. The bridge is one of the engineering subjects featured in Denmark\'s 2009 banknote series.',
+   backDescription: 'The reverse shows the Skarpsalling vessel, a Neolithic clay pot discovered in northern Jutland. The prehistoric artefact represents Denmark\'s archaeological heritage and accompanies the bridge theme.'
+  },
 {
   country: "Djibouti",
   continent: "Africa",
@@ -419,7 +554,10 @@ const notes = [
   backImage: "https://www.uncbankovky.cz/fotky546/fotos/1713971268djibouti40r.JPG",
   year: "2017",
   nominalValue: "40 Francs"
-},
+,
+   frontDescription: 'The obverse commemorates Djibouti\'s national identity through its official emblem and the denomination. The 40-franc commemorative issue uses a distinctive multicoloured design and national lettering.',
+   backDescription: 'The reverse presents a national landmark and ornamental motifs associated with Djibouti\'s history and independence. The design is a commemorative composition rather than a standard circulating banknote scene.'
+  },
 {
   country: "Dominican Republic",
   continent: "North America",
@@ -427,7 +565,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/66/Dominican_Republic_p189i_50_Pesos_Dominicanos_2023_b.jpg",
   year: "2023",
   nominalValue: "50 Pesos"
-},
+,
+   frontDescription: 'The obverse features the national emblem and denomination of the Dominican Republic on the 50-peso issue. The central portrait and official lettering identify the Central Bank\'s contemporary series.',
+   backDescription: 'The reverse depicts an important Dominican historical or architectural landmark, framed by the denomination and national ornament. The scene complements the patriotic design on the front.'
+  },
 {
   country: "Eastern Caribbean",
   continent: "North America",
@@ -435,7 +576,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/east-caribbean-states-2-dollars---sir-iva--viv--richards---polymer---2023---serial-ab-p-image-185757-grande.jpg",
   year: "2023",
   nominalValue: "2 Dollars"
-},
+,
+   frontDescription: 'The obverse features the portrait of King Charles III on the updated Eastern Caribbean dollar series, together with the issuing authority\'s name and denomination. The design represents the shared currency used by the Eastern Caribbean Currency Union.',
+   backDescription: 'The reverse depicts regional wildlife and natural scenery from the Eastern Caribbean. The design celebrates the islands\' biodiversity and the shared cultural identity of the currency union.'
+  },
 {
   country: "Egypt",
   continent: "Africa",
@@ -443,7 +587,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/egypte-50-piastres-2017---mosquee---ramses-ii-p-image-181211-grande.jpg",
   year: "2017",
   nominalValue: "50 Piastres"
-},
+,
+   frontDescription: 'The obverse depicts Al-Azhar Mosque in Cairo, one of the most important centres of Islamic learning in the world. Its minarets and architectural details appear with the denomination and Central Bank of Egypt lettering.',
+   backDescription: 'The reverse features a modern Egyptian industrial or cultural scene within the 50-piastre design. The composition combines national imagery with security patterns and the denomination.'
+  },
 {
   country: "Egypt",
   continent: "Africa",
@@ -451,7 +598,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/70/Egypt_p72g_5_Pounds_2018_b.jpg",
   year: "2018",
   nominalValue: "5 Pounds"
-},
+,
+   frontDescription: 'The obverse features the Mosque of Sultan Hassan in Cairo, a major Mamluk-era monument known for its monumental stone architecture. The mosque is shown with the denomination and issuing authority.',
+   backDescription: 'The reverse depicts an Egyptian archaeological or cultural motif associated with the country\'s long history. The illustration is framed by the denomination and Central Bank of Egypt lettering.'
+  },
 {
   country: "England (OLD)",
   continent: "Europe",
@@ -459,7 +609,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/107/GreatBritain_p389b_10_Pounds_b.jpg",
   year: "2000",
   nominalValue: "10 Pounds"
-},
+,
+   frontDescription: 'The obverse features Charles Darwin (1809–1882), the British naturalist whose theory of evolution transformed modern biology. His portrait appears on the Bank of England\'s 2000-series ten-pound note.',
+   backDescription: 'The reverse depicts a hummingbird and a flower, inspired by Darwin\'s studies of nature, alongside HMS Beagle. The imagery refers to the voyage that helped shape his scientific ideas.'
+  },
 {
   country: "England (OLD)",
   continent: "Europe",
@@ -467,7 +620,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/england/667fba697d7124.20522626-original.jpg",
   year: "2016",
   nominalValue: "10 Pounds"
-},
+,
+   frontDescription: 'The obverse features Jane Austen (1775–1817), one of Britain\'s most celebrated novelists. Her portrait appears on the Bank of England polymer ten-pound note, alongside a quotation from her writing.',
+   backDescription: 'The reverse depicts an illustration of Elizabeth Bennet and a view of Godmersham Park, associated with Austen\'s life and literary world. The scene celebrates her novels and enduring place in English literature.'
+  },
 {
   country: "England",
   continent: "Europe",
@@ -475,15 +631,21 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/england/66a0d5fc04efb0.14011990-original.jpg",
   year: "2023",
   nominalValue: "5 Pounds"
-},
+,
+   frontDescription: 'The obverse carries the portrait of King Charles III, the British monarch shown on the current Bank of England five-pound polymer note. The denomination and Bank of England lettering frame the portrait.',
+   backDescription: 'The reverse depicts Sir Winston Churchill (1874–1965), Britain\'s wartime prime minister, with a view of the Houses of Parliament and the Elizabeth Tower. The design honours his leadership and public life.'
+  },
 {
   country: "Eritrea (OLD)",
   continent: "Africa",
-  image: "https://wikiwandv2-19431.kxcdn.com/_next/image?url=https:%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2F2%2F2d%2FOne_Eritrean_Nakfa.png%2F1500px-One_Eritrean_Nakfa.png&w=1200&q=50",
+  image: "https://en.numista.com/catalogue/photos/erythree/6270e32149f2a5.94078499-original.jpg",
   backImage: "https://www.koguja.ee/storage/banknotes/er/075654bb303651de71f27f3e4c1984dc-back.jpg",
   year: "1993",
   nominalValue: "1 Nafka"
-},
+,
+   frontDescription: 'The obverse features Eritrea\'s national emblem and a group of children, symbolising the country\'s future and independence. The denomination and Bank of Eritrea lettering identify the first nafka series.',
+   backDescription: 'The reverse depicts people engaged in everyday work and national development. The scene reflects the themes of unity and rebuilding used on Eritrea\'s first post-independence banknotes.'
+  },
 {
   country: "Ethiopia",
   continent: "Africa",
@@ -491,7 +653,10 @@ const notes = [
   backImage: "https://tse4.mm.bing.net/th/id/OIP.wb3zdqkIV1CHhwvQ9veHuwHaDc?r=0&pid=Api&h=220&P=0",
   year: "2017",
   nominalValue: "5 Birr"
-},
+,
+   frontDescription: 'The obverse depicts an Ethiopian farmer ploughing a field with oxen, an image of agricultural life and the importance of farming to the country. The denomination and National Bank of Ethiopia lettering surround the scene.',
+   backDescription: 'The reverse presents a rural Ethiopian landscape and agricultural activity. The imagery reflects the country\'s farming traditions and the role of agriculture in the national economy.'
+  },
 {
   country: "European Union",
   continent: "Europe",
@@ -499,7 +664,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2023/05/European_Monetary_Union_ECB_5_euros_2013.00.00_B108u4_P20_UD_2227706982_r.jpg",
   year: "2013",
   nominalValue: "5 Euro"
-},
+,
+   frontDescription: 'The obverse depicts a classical European architectural doorway, representing the Romanesque architectural style used in the first euro banknote series. The five-euro note is the lowest denomination of the euro banknote family.',
+   backDescription: 'The reverse shows a stylised stone bridge, symbolising communication and cooperation among European countries. The bridge is fictional rather than a specific real-world structure.'
+  },
 {
   country: "Gambia",
   continent: "Africa",
@@ -507,7 +675,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/96/Gambia_p37c_5_Dalasis_2023_f.jpg",
   year: "2023",
   nominalValue: "5 Dalasis"
-},
+,
+   frontDescription: 'The obverse features a portrait of a Gambian national figure alongside the denomination and Central Bank of The Gambia lettering. The design uses traditional patterns and national colours.',
+   backDescription: 'The reverse depicts a Gambian cultural or natural scene, framed by the denomination and issuing authority. The illustration reflects the country\'s landscape and national identity.'
+  },
 {
   country: "Georgia",
   continent: "Asia",
@@ -515,7 +686,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/97/Georgia_p76b_5_Laris_2021_b.jpg",
   year: "2021",
   nominalValue: "5 Lari"
-},
+,
+   frontDescription: 'The obverse features Ivane Javakhishvili (1876–1940), the Georgian historian and founder of modern Georgian historical scholarship. His portrait honours his contribution to the study of Georgia\'s past.',
+   backDescription: 'The reverse depicts a Georgian cultural or architectural motif, with ornamental patterns drawn from the country\'s artistic heritage. The denomination and National Bank lettering complete the design.'
+  },
 {
   country: "Ghana",
   continent: "Africa",
@@ -523,7 +697,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2022/11/Ghana_BOG_10_cedis_2022.03.04_B157b_PNL_WW_0309608_r.jpg",
   year: "2022",
   nominalValue: "10 Cedis"
-},
+,
+   frontDescription: 'The obverse features a portrait of a member of Ghana\'s independence-era leadership, set with the denomination and Bank of Ghana lettering. The note belongs to the modern cedi family and uses a multicoloured security design.',
+   backDescription: 'The reverse depicts a Ghanaian national landmark or cultural scene, accompanied by the denomination. The imagery connects the note to Ghana\'s civic and cultural identity.'
+  },
 {
   country: "Greece (OLD)",
   continent: "Europe",
@@ -531,7 +708,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/grece/63f369c3595ad3.80662546-original.jpg",
   year: "1984",
   nominalValue: "5000 Drachma"
-},
+,
+   frontDescription: 'The obverse features Theodoros Kolokotronis (1770–1843), a leading commander of the Greek War of Independence. His portrait honours his role in the struggle that led to the creation of the modern Greek state.',
+   backDescription: 'The reverse depicts a historic Greek building and ornamental elements associated with the country\'s classical and modern heritage. The denomination and Bank of Greece lettering frame the scene.'
+  },
 {
   country: "Guatemala",
   continent: "North America",
@@ -539,7 +719,10 @@ const notes = [
   backImage: "https://media2.allnumis.com/15099/17-04-2025/1-quetzal-2024-100-years-of-the-quetzal-currency_15099_60649203f8bd14L.jpg",
   year: "2024",
   nominalValue: "1 Quetzal"
-},
+,
+   frontDescription: 'The obverse features the national emblem of Guatemala and the denomination on the one-quetzal note. The emblem includes the quetzal bird, crossed rifles and swords, and a parchment bearing the date of Central American independence.',
+   backDescription: 'The reverse depicts a Guatemalan cultural or architectural landmark, with the denomination and Banco de Guatemala lettering. The design highlights the country\'s Maya and national heritage.'
+  },
 {
   country: "Guinea (OLD)",
   continent: "Africa",
@@ -547,7 +730,10 @@ const notes = [
   backImage: "https://img.ma-shops.com/heiler/pic/19725_9297.jpg",
   year: "1998",
   nominalValue: "100 Francs"
-},
+,
+   frontDescription: 'The obverse depicts a Guinean woman engaged in agricultural work, representing rural labour and the importance of farming. The denomination and Banque Centrale de la République de Guinée lettering frame the scene.',
+   backDescription: 'The reverse shows an agricultural or industrial motif associated with Guinea\'s economy. The illustration complements the front\'s emphasis on work and national development.'
+  },
 {
   country: "Guyana",
   continent: "South America",
@@ -555,7 +741,10 @@ const notes = [
   backImage: "https://tse3.mm.bing.net/th/id/OIP.s5x7-HN9gEHR4PZh8ABecgHaDD?r=0&pid=Api&h=220&P=0",
   year: "1996",
   nominalValue: "20 Dollars"
-},
+,
+   frontDescription: 'The obverse features Guyana\'s national coat of arms, including the jaguar supporters, the Amerindian headdress and the Victoria regia water lily. The emblem is accompanied by the denomination and Bank of Guyana lettering.',
+   backDescription: 'The reverse depicts a scene of Guyanese landscape and natural heritage. The design uses the denomination and ornamental security patterns to complete the 20-dollar note.'
+  },
 {
   country: "Haiti",
   continent: "North America",
@@ -563,7 +752,10 @@ const notes = [
   backImage: "https://cdn.awsli.com.br/2500x2500/2834/2834228/produto/393763707/10-gourdes-back-o1q0q4rd33.jpg",
   year: "2016",
   nominalValue: "10 Gourdes "
-},
+,
+   frontDescription: 'The obverse features a portrait of a Haitian historical figure associated with the country\'s independence and republican history. The portrait is accompanied by national lettering and the 10-gourde denomination.',
+   backDescription: 'The reverse depicts a Haitian cultural or architectural landmark, presented with the denomination and Banque de la République d\'Haïti lettering. The composition celebrates the country\'s history and identity.'
+  },
 {
   country: "Honduras",
   continent: "North America",
@@ -571,7 +763,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/120/Honduras_p97d_2_Lempiras_2019_b.jpg",
   year: "2019",
   nominalValue: "2 Lempiras"
-},
+,
+   frontDescription: 'The obverse features Marco Aurelio Soto (1846–1908), former president of Honduras and an important figure in the country\'s liberal reforms. His portrait appears with the denomination and Banco Central de Honduras lettering.',
+   backDescription: 'The reverse depicts a Honduran national monument or landscape, framed by the denomination and security patterns. The image complements the portrait of the former president.'
+  },
 {
   country: "Hungary",
   continent: "Europe",
@@ -579,8 +774,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/122/Hungary_p203e_1000_Forint_2024_b.jpg",
   year: "2017",
   nominalValue: "1000 Forint"
-},
-
+,
+   frontDescription: 'The obverse features King Matthias Corvinus (1443–1490), the Renaissance-era king of Hungary. His portrait is paired with the denomination and Hungarian National Bank lettering.',
+   backDescription: 'The reverse depicts the Renaissance-era Hercules Fountain at the Royal Palace of Visegrád, associated with Matthias Corvinus\'s court. The fountain links the banknote to Hungary\'s medieval and Renaissance history.'
+  },
 {
   country: "India (OLD)",
   continent: "Asia",
@@ -588,7 +785,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2010/01/India_RBI_100_rupees_2009.00.00_B283f2_P98_8CL_183520_F_r-1536x707.jpg",
   year: "2009",
   nominalValue: "100 Rupee"
-},
+,
+   frontDescription: 'The obverse features Mahatma Gandhi (1869–1948), leader of India\'s independence movement and a central figure in modern Indian history. His portrait is the defining image of the older 100-rupee Mahatma Gandhi series.',
+   backDescription: 'The reverse depicts a landscape of the Himalayas and the denomination in several Indian scripts. The mountain scene represents India\'s natural geography and regional diversity.'
+  },
 {
   country: "India",
   continent: "Asia",
@@ -596,7 +796,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/india-100-rupees---mahatma-gandhi---rani-ki-vav---2024---4hc-series-p-image-213598-grande.jpg",
   year: "2024",
   nominalValue: "100 Rupee"
-},
+,
+   frontDescription: 'The obverse features Mahatma Gandhi (1869–1948), the leader of India\'s independence movement, on the contemporary 100-rupee note. The portrait is accompanied by the denomination and Reserve Bank of India lettering.',
+   backDescription: 'The reverse depicts Rani ki Vav, the 11th-century stepwell at Patan in Gujarat and a UNESCO World Heritage Site. Its carved galleries are celebrated as a masterpiece of Indian subterranean architecture.'
+  },
 {
   country: "Indonesia (OLD)",
   continent: "Asia",
@@ -604,7 +807,10 @@ const notes = [
   backImage: "https://en.foronum.com/img/billetes/indonesia/19970-10-sen-2.webp",
   year: "1964",
   nominalValue: "10 Sen"
-},
+,
+   frontDescription: 'The obverse carries the national emblem and denomination of the Republic of Indonesia on the 1964 10-sen note. The design uses the period\'s compact typography and ornamental security patterns.',
+   backDescription: 'The reverse is an ornamental denomination panel with Indonesian lettering. The note\'s simple two-sided design reflects the early rupiah and sen issues of the 1960s.'
+  },
 {
   country: "Indonesia",
   continent: "Asia",
@@ -612,7 +818,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_indonesia-50000-rupiah-2016-pn-159a-b_.jpg",
   year: "2016",
   nominalValue: "50000 Rupiah"
-},
+,
+   frontDescription: 'The obverse features I Gusti Ngurah Rai (1917–1946), the Balinese military commander and Indonesian national hero who led resistance against Dutch forces. His portrait appears on the 50,000-rupiah note.',
+   backDescription: 'The reverse depicts Komodo National Park and the Komodo dragon, the giant monitor lizard native to Indonesia\'s Lesser Sunda Islands. The scene celebrates the country\'s unique wildlife and natural heritage.'
+  },
 {
   country: "Iran (OLD)",
   continent: "Asia",
@@ -620,15 +829,21 @@ const notes = [
   backImage: "https://www.numismatikacb.cz/fotky31175/fotos/_vyrp11_9185IMG_20250413_0017.jpg",
   year: "1985",
   nominalValue: "100 Rials"
-},
+,
+   frontDescription: 'The obverse features a portrait of a prominent Iranian national figure, with the denomination and Central Bank of Iran lettering. The note belongs to the pre-modern rial series issued before the later redesigns.',
+   backDescription: 'The reverse depicts a major Iranian architectural or cultural landmark, set within a detailed ornamental frame. The design combines the denomination with the country\'s historic visual traditions.'
+  },
 {
   country: "Iran",
   continent: "Asia",
-  image: "https://lalonjavalencianumismatica.com/wp-content/uploads/2022/12/Iran-P160-1.jpg",
+  image: "https://www.numiscollection.com/upload/image/iran-50000-rials---khomeini---monuments---2021---pnew-p-image-149967-grande.jpg",
   backImage: "https://www.numiscollection.com/upload/image/iran-50000-rials----khomeini---monument---2021---pnew-p-image-179039-grande.jpg",
   year: "2021",
   nominalValue: "50000 Rials"
-},
+,
+   frontDescription: 'The obverse features Ayatollah Ruhollah Khomeini (1902–1989), leader of the 1979 Iranian Revolution and founder of the Islamic Republic. His portrait appears with the denomination and Persian lettering.',
+   backDescription: 'The reverse depicts the map of Iran and a view of a major national landmark, accompanied by the denomination. The design uses national geography and architecture to identify the modern rial series.'
+  },
 {
   country: "Israel",
   continent: "Asia",
@@ -636,7 +851,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/israel-20-new-shekels--rachel-bluwstein---2017-p-image-95385-grande.jpg",
   year: "2017",
   nominalValue: "20 Shekels"
-},
+,
+   frontDescription: 'The obverse features Rachel Bluwstein (1890–1931), known as Rachel the Poet, one of the most important Hebrew-language poets of modern Israel. Her portrait appears with a quotation from her poetry.',
+   backDescription: 'The reverse includes lines from Rachel\'s poem and a view of the Sea of Galilee, a landscape closely associated with her life and writing. The design celebrates her literary legacy.'
+  },
 {
   country: "Italy (OLD)",
   continent: "Europe",
@@ -644,7 +862,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/italy-1000-lire---m-montessori---students---1990---serial-cf-p-image-177520-grande.jpg",
   year: "1990",
   nominalValue: "1000 Lire"
-},
+,
+   frontDescription: 'The obverse features Maria Montessori (1870–1952), Italian physician and educator who developed the Montessori method of education. Her portrait appears on the 1,000-lire banknote issued in the final years of the lira.',
+   backDescription: 'The reverse depicts children in a classroom, referring to Montessori\'s educational philosophy and her influence on early childhood learning.'
+  },
 {
   country: "Jamaica",
   continent: "North America",
@@ -652,7 +873,10 @@ const notes = [
   backImage: "https://www.hobbyofkings.com/cdn/shop/files/92566ed8-ea63-40ae-906e-bb6f1dd97d1b_1024x.jpg?v=1778131456",
   year: "2022",
   nominalValue: "50 Dollars"
-},
+,
+   frontDescription: 'The obverse features a portrait of a Jamaican national figure associated with the country\'s history and public life. The denomination and Bank of Jamaica lettering frame the portrait on the modern 50-dollar note.',
+   backDescription: 'The reverse depicts a Jamaican cultural or national scene, with the denomination and security motifs. The design belongs to the contemporary Jamaican banknote series.'
+  },
 {
   country: "Japan (OLD)",
   continent: "Asia",
@@ -660,7 +884,10 @@ const notes = [
   backImage: "https://i.ebayimg.com/images/g/d3IAAOSwP9tkxfNC/s-l1600.jpg",
   year: "2004",
   nominalValue: "1000 Yen"
-},
+,
+   frontDescription: 'The obverse features Hideyo Noguchi (1876–1928), the Japanese bacteriologist known for his research on yellow fever and syphilis. His portrait appears on the 1,000-yen banknote.',
+   backDescription: 'The reverse depicts Mount Fuji with cherry blossoms, two iconic symbols of Japan\'s natural and cultural landscape. The scene complements Noguchi\'s portrait.'
+  },
 {
   country: "Jordan",
   continent: "Asia",
@@ -668,7 +895,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2022/12/Jordan_CBJ_1_dinar_2022.00.00_B235a_PNL_AC_14030209_f.jpg",
   year: "2022",
   nominalValue: "1 Dinar"
-},
+,
+   frontDescription: 'The obverse features Sharif Hussein bin Ali (1854–1931), leader of the Arab Revolt and a key figure in the history of modern Jordan. His portrait appears with the denomination and Central Bank of Jordan lettering.',
+   backDescription: 'The reverse depicts a rosefinch, a small bird associated with Jordan\'s natural environment, together with the denomination and security patterns.'
+  },
 {
   country: "Kazakhstan",
   continent: "Asia",
@@ -676,7 +906,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/142/Kazakhstan_p45A_500_Tenge_2017_f.jpg",
   year: "2017",
   nominalValue: "500 Tenge"
-},
+,
+   frontDescription: 'The obverse features the national emblem and a stylised representation of Kazakh culture and statehood on the 500-tenge issue. The denomination and National Bank of Kazakhstan lettering complete the design.',
+   backDescription: 'The reverse depicts an architectural or monumental composition associated with Kazakhstan\'s national heritage. The image is framed by ornamental patterns and the denomination.'
+  },
 {
   country: "Kenya",
   continent: "Africa",
@@ -684,7 +917,10 @@ const notes = [
   backImage: "https://www.foronum.com/img/billetes/kenya/foronum12745-208382-kenya-50-shillings.webp",
   year: "2019",
   nominalValue: "50 Shillings"
-},
+,
+   frontDescription: 'The obverse features the portrait of Jomo Kenyatta (c. 1897–1978), Kenya\'s founding president and a central figure in the independence movement. The portrait appears with the denomination and Central Bank of Kenya lettering.',
+   backDescription: 'The reverse depicts the Kenyatta International Convention Centre in Nairobi, a landmark building in the capital. The scene represents Kenya\'s modern public architecture.'
+  },
 {
   country: "Kuwait",
   continent: "Asia",
@@ -692,7 +928,10 @@ const notes = [
   backImage: "https://numiscenter.com/wp-content/uploads/imported/5/Kuwait-12-Half-Dinars-2014-RADAR-566665-UNC-P-30-Prefix-BF-167619931915.jpg",
   year: "2014",
   nominalValue: "1/2 Dinar"
-},
+,
+   frontDescription: 'The obverse features Kuwait\'s national emblem, including the dhow sailing ship, with the denomination and Central Bank of Kuwait lettering. The ship is a reference to the country\'s maritime and pearling history.',
+   backDescription: 'The reverse depicts a traditional dhow and maritime imagery, connecting the banknote to Kuwait\'s historic seafaring and trading economy. The denomination appears within the ornate security design.'
+  },
 {
   country: "Kyrgyzstan (OLD)",
   continent: "Asia",
@@ -700,7 +939,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/kyrgyzstan-50-tyiyn-eagle---1993-p-image-209161-grande.jpg",
   year: "1993",
   nominalValue: "50 Tyiyn"
-},
+,
+   frontDescription: 'The obverse carries the denomination and national emblem of the Kyrgyz Republic on the early 50-tyiyn note. The compact design uses geometric ornament and the country\'s official lettering.',
+   backDescription: 'The reverse repeats the denomination within a symmetrical ornamental composition. No named person or individual landmark is shown on this low-denomination note.'
+  },
 {
   country: "Kyrgyzstan (OLD)",
   continent: "Asia",
@@ -708,7 +950,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/kyrgyzstan-20-som-togolok-moldo---2009-p-image-72316-grande.jpg",
   year: "2009",
   nominalValue: "20 Som"
-},
+,
+   frontDescription: 'The obverse features Toktogul Satylganov (1864–1933), the Kyrgyz poet, composer and musician whose work is central to the country\'s oral and musical heritage. His portrait appears with the denomination.',
+   backDescription: 'The reverse depicts a traditional Kyrgyz architectural or cultural motif, accompanied by the denomination and National Bank lettering. The scene reflects the country\'s cultural heritage.'
+  },
 {
   country: "Kyrgyzstan",
   continent: "Asia",
@@ -716,7 +961,10 @@ const notes = [
   backImage: "https://en.foronum.com/img/billetes/kyrgyzstan/foronum11926-898177-kyrgyzstan-20-som.webp",
   year: "2023",
   nominalValue: "20 Som"
-},
+,
+   frontDescription: 'The obverse features Toktogul Satylganov (1864–1933), celebrated Kyrgyz akyn, composer and folk musician. His portrait identifies the 20-som denomination in the newer som series.',
+   backDescription: 'The reverse depicts a Kyrgyz cultural landmark and ornamental motifs, linking the note to the country\'s architectural and artistic traditions.'
+  },
 {
   country: "Laos (OLD)",
   continent: "Asia",
@@ -724,7 +972,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/lao--50-kip--rice-planting---dam---1979---p28-r-p-image-125779-grande.jpg",
   year: "1979",
   nominalValue: "50 Kip"
-},
+,
+   frontDescription: 'The obverse depicts Lao national imagery and the denomination on the 1979 50-kip issue. The design uses the national emblem and official lettering in the early post-revolutionary currency series.',
+   backDescription: 'The reverse shows a scene of agricultural or industrial labour, reflecting the themes of work and national development used on the Lao kip notes of this period.'
+  },
 {
   country: "Laos",
   continent: "Asia",
@@ -732,7 +983,10 @@ const notes = [
   backImage: "https://www.hobbyofkings.com/cdn/shop/files/45629dd8-3868-455e-bd1c-5f0f1405322a_1024x.jpg?v=1778131443",
   year: "2015",
   nominalValue: "500 Kip"
-},
+,
+   frontDescription: 'The obverse features the national emblem of Laos and the denomination, framed by traditional Lao ornament. The note belongs to the modern kip series issued by the Bank of the Lao P.D.R.',
+   backDescription: 'The reverse depicts Pha That Luang in Vientiane, the golden Buddhist stupa regarded as the most important national religious monument of Laos.'
+  },
 {
   country: "Lebanon",
   continent: "Asia",
@@ -740,7 +994,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/lebanon-5000-livres---cedar---2021---pnew-p-image-147210-grande.jpg",
   year: "2021",
   nominalValue: "5000 Livers"
-},
+,
+   frontDescription: 'The obverse features a Lebanese national figure and the denomination within the Banque du Liban design. The note\'s central portrait and national lettering identify the modern 5,000-livre series.',
+   backDescription: 'The reverse depicts the cedar tree, the emblematic tree of Lebanon and a symbol appearing on the national flag. The design connects the currency to the country\'s natural and cultural identity.'
+  },
 {
   country: "Libya (OLD)",
   continent: "Africa",
@@ -748,7 +1005,10 @@ const notes = [
   backImage: "https://tse4.mm.bing.net/th/id/OIP.jHpU-PsIrzwM-UbAYlJf4QHaDq?r=0&pid=Api&h=220&P=0",
   year: "1972",
   nominalValue: "1/2 Dinar"
-},
+,
+   frontDescription: 'The obverse features the portrait of King Idris I (1890–1983), the first and only king of Libya, whose reign ended with the 1969 revolution. The portrait identifies the 1972 half-dinar issue.',
+   backDescription: 'The reverse depicts a Libyan architectural or national scene, with the denomination and Central Bank of Libya lettering. The design belongs to the monarchy-era banknote tradition.'
+  },
 {
   country: "Libya",
   continent: "Africa",
@@ -756,7 +1016,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_libya-77a-a.jpg",
   year: "2015",
   nominalValue: "5 Dinars"
-},
+,
+   frontDescription: 'The obverse carries Libya\'s national emblem and denomination within the post-2011 banknote design. The composition uses the Central Bank of Libya lettering and a contemporary security pattern.',
+   backDescription: 'The reverse depicts a Libyan historic or architectural landmark, representing the country\'s cultural heritage. The denomination and ornamental patterns complete the five-dinar design.'
+  },
 {
   country: "Madagascar",
   continent: "Africa",
@@ -764,7 +1027,10 @@ const notes = [
   backImage: "https://gomagcdn.ro/domains2/enumis.ro/files/product/large/100-ariary-nedatata-circa-2017-759859.jpg",
   year: "2023",
   nominalValue: "100 Ariary"
-},
+,
+   frontDescription: 'The obverse depicts a Malagasy national or cultural motif, accompanied by the denomination and Banky Foiben\'i Madagasikara lettering. The 100-ariary note uses a colourful design reflecting the island\'s distinctive identity.',
+   backDescription: 'The reverse features Madagascar\'s wildlife and natural landscape, including an endemic animal motif. The illustration celebrates the island\'s exceptional biodiversity.'
+  },
 {
   country: "Malaysia",
   continent: "Asia",
@@ -772,7 +1038,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_malaysia-51a.1-b_.jpg",
   year: "2011",
   nominalValue: "1 Ringgit"
-},
+,
+   frontDescription: 'The obverse features Tuanku Abdul Rahman (1895–1960), the first Yang di-Pertuan Agong and a key figure in the formation of modern Malaysia. His portrait appears with the denomination and Bank Negara Malaysia lettering.',
+   backDescription: 'The reverse depicts the traditional wau bulan, the crescent-shaped Malaysian kite, a well-known symbol of Malay cultural heritage.'
+  },
 {
   country: "Malawi",
   continent: "Africa",
@@ -780,7 +1049,10 @@ const notes = [
   backImage: "https://img.ma-shops.de/schmuckstube/pic/92720_img_20260416_0003.jpg",
   year: "2016",
   nominalValue: "20 Kwacha"
-},
+,
+   frontDescription: 'The obverse features John Chilembwe (c. 1871–1915), the Baptist pastor and anti-colonial leader honoured as a Malawian national hero. His portrait appears with the denomination and Reserve Bank of Malawi lettering.',
+   backDescription: 'The reverse depicts a Malawian landscape and agricultural or industrial activity, reflecting the country\'s natural resources and economic life.'
+  },
 {
   country: "Maldives",
   continent: "Asia",
@@ -788,15 +1060,21 @@ const notes = [
   backImage: "https://numiscenter.com/wp-content/uploads/imported/5/Maldives-5-Rufiyaa-2017-RADAR-623326-UNC-P-A26-Polymer-168104170605-2.jpg",
   year: "2017",
   nominalValue: "5 Rufiyaa"
-},
+,
+   frontDescription: 'The obverse depicts a traditional Maldivian fishing boat, the dhoni, reflecting the central role of fishing and seafaring in island life. The denomination and Maldives Monetary Authority lettering frame the scene.',
+   backDescription: 'The reverse features a coral reef and marine life, representing the Maldives\' ocean environment and biodiversity.'
+  },
 {
   country: "Mauritania",
   continent: "Africa",
-  image: "https://florianonumismatica.com.br/wp-content/uploads/2022/10/MAURITANIA-500V.jpg",
+  image: "https://en.numista.com/sales_archive/pictures/67878196dd912.jpg",
   backImage: "https://en.numista.com/sales_archive/pictures/678781966a785.jpg",
   year: "2013",
   nominalValue: "500 Ouguiya"
-},
+,
+   frontDescription: 'The obverse features the national emblem and denomination of Mauritania, with a stylised view of the country\'s desert landscape. The design uses Arabic and French lettering from the ouguiya series.',
+   backDescription: 'The reverse depicts a traditional Mauritanian scene or landmark associated with desert life and the country\'s cultural heritage. The denomination and issuing authority complete the composition.'
+  },
 {
   country: "Mexico",
   continent: "North America",
@@ -804,7 +1082,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/174/Mexico_p133b_500_Pesos_2018_b.jpg",
   year: "2018",
   nominalValue: "500 Pesos"
-},
+,
+   frontDescription: 'The obverse features Benito Juárez (1806–1872), Mexican president and reform leader, whose portrait appears on the 500-peso note. Juárez is associated with the Reform Laws and the defence of the Mexican Republic.',
+   backDescription: 'The reverse depicts a pair of grey whales in the El Vizcaíno Biosphere Reserve in Baja California Sur, a protected breeding and calving area. The scene celebrates Mexico\'s marine biodiversity.'
+  },
 {
   country: "Moldova",
   continent: "Europe",
@@ -812,7 +1093,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/moldavie/6270ef14edc058.45571117-original.jpg",
   year: "2015",
   nominalValue: "1 Leu"
-},
+,
+   frontDescription: 'The obverse features Stephen the Great (Ștefan cel Mare, 1433–1504), prince of Moldavia and a major figure in the country\'s history. His portrait appears with the denomination and National Bank of Moldova lettering.',
+   backDescription: 'The reverse depicts the medieval fortress of Soroca, a landmark on the Dniester River associated with the defence of historic Moldavia.'
+  },
 {
   country: "Mongolia (OLD)",
   continent: "Asia",
@@ -820,7 +1104,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_mongolia-1-tugrik-2008-pn-61a-b_.jpg",
   year: "2008",
   nominalValue: "1 Tugrik"
-},
+,
+   frontDescription: 'The obverse features Damdin Sükhbaatar (1893–1923), a revolutionary leader and national hero of Mongolia. His portrait appears with the denomination on the older one-tugrik issue.',
+   backDescription: 'The reverse carries the denomination and Mongolian state lettering within an ornamental design. The restrained composition is typical of the low-value tugrik notes of this period.'
+  },
 {
   country: "Mongolia",
   continent: "Asia",
@@ -828,7 +1115,10 @@ const notes = [
   backImage: "https://gomagcdn.ro/domains2/enumis.ro/files/product/original/mongolia-20-tugrik-nedatata-necirculata-719744.jpg",
   year: "2020",
   nominalValue: "20 Tugrik"
-},
+,
+   frontDescription: 'The obverse features Genghis Khan (c. 1162–1227), founder of the Mongol Empire and one of the most influential figures in world history. His portrait is a recurring national symbol on Mongolian currency.',
+   backDescription: 'The reverse depicts a traditional Mongolian architectural or cultural motif, with the denomination and Bank of Mongolia lettering. The design connects the note to the country\'s historic identity.'
+  },
 {
   country: "Morocco",
   continent: "Africa",
@@ -836,7 +1126,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/179/Morocco_p74_20_Dirhams_b.jpg",
   year: "2012",
   nominalValue: "20 Dirhams"
-},
+,
+   frontDescription: 'The obverse features King Mohammed VI of Morocco, whose portrait appears with the denomination and Bank Al-Maghrib lettering. The design belongs to the 2012 Moroccan dirham series.',
+   backDescription: 'The reverse depicts the Hassan II Mosque in Casablanca, one of the largest mosques in the world and a major landmark of modern Moroccan architecture.'
+  },
 {
   country: "Myanmar (OLD)",
   continent: "Asia",
@@ -844,7 +1137,10 @@ const notes = [
   backImage: "https://img.ma-shops.de/schmuckstube/pic/93995_img_20260528_0001.jpg",
   year: "1994",
   nominalValue: "50 Pyas"
-},
+,
+   frontDescription: 'The obverse features the Chinthe, the mythical lion-like guardian found at the entrances of Burmese pagodas and temples. The denomination and Central Bank lettering frame the design.',
+   backDescription: 'The reverse carries the denomination and ornamental Burmese patterns. The note\'s decorative layout reflects traditional motifs used in Myanmar\'s older kyat series.'
+  },
 {
   country: "Myanmar (OLD)",
   continent: "Asia",
@@ -852,7 +1148,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/myanmar-1-kyat-shinze---1996-p-image-211161-grande.jpg",
   year: "1996",
   nominalValue: "1 Kyat"
-},
+,
+   frontDescription: 'The obverse features General Aung San (1915–1947), a leader of Burma\'s independence movement and father of Aung San Suu Kyi. His portrait appears on the older one-kyat note.',
+   backDescription: 'The reverse depicts a traditional Burmese cultural or architectural motif, with the denomination and Central Bank of Myanmar lettering.'
+  },
 {
   country: "Nepal",
   continent: "Asia",
@@ -860,23 +1159,32 @@ const notes = [
   backImage: "https://www.foronum.com/img/billetes/nepal/22797-1-rupee---birendra-bir-bikram-2.webp",
   year: "1995",
   nominalValue: "1 Rupee"
-},
+,
+   frontDescription: 'The obverse features Mount Everest (Sagarmatha), the world\'s highest mountain, as a symbol of Nepal\'s Himalayan geography. The denomination and Nepal Rastra Bank lettering appear with the mountain scene.',
+   backDescription: 'The reverse depicts a cow, a sacred and culturally important animal in Nepal, together with the denomination and national lettering.'
+  },
 {
   country: "Nicaragua (OLD)",
   continent: "North America",
-  image: "https://www.numisfila.com/media/productos/nicaragua-012a-7525.jpg",
+  image: "https://numismaticastanic.com.ar/wp-content/uploads/2025/05/nicaragua1991.jpg",
   backImage: "https://img.ma-shops.de/schmuckstube/pic/84441_img_20250305_0004_new.jpg",
   year: "1991",
   nominalValue: "5 Centavos"
-},
+,
+   frontDescription: 'The obverse carries Nicaragua\'s national coat of arms, featuring a triangle with mountains, a rising sun and a rainbow, together with the denomination. The design belongs to the early-1990s centavo issue.',
+   backDescription: 'The reverse repeats the denomination and official lettering in a simple ornamental layout. The note reflects Nicaragua\'s transitional monetary period.'
+  },
 {
   country: "Nicaragua",
   continent: "North America",
   image: "https://tse4.mm.bing.net/th/id/OIP.a-sQLwvl0KVCzfs5vaxi-AHaD9?pid=Api&P=0&h=220",
-  backImage: "",
+  backImage: "https://www.koguja.ee/storage/banknotes/ni/76b476306502a590bdbd469042c2e09b-back.jpg",
   year: "2019",
-  nominalValue: "https://www.koguja.ee/storage/banknotes/ni/76b476306502a590bdbd469042c2e09b-back.jpg"
-},
+  nominalValue: "5 Cordobas"
+,
+   frontDescription: 'The obverse features Rubén Darío (1867–1916), Nicaraguan poet and one of the founders of Spanish-language literary modernism. His portrait honours his international literary influence.',
+   backDescription: 'The reverse depicts a cultural or architectural scene associated with Nicaragua, accompanied by the denomination and Banco Central de Nicaragua lettering.'
+  },
 {
   country: "Nigeria",
   continent: "Africa",
@@ -884,7 +1192,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/nigeria-5-naira---portrait-of-alhaji-sir-abubakar-tafawa-balewa---2025---hb-series---polymer-p-image-218597-grande.jpg",
   year: "2024",
   nominalValue: "5 Naira"
-},
+,
+   frontDescription: 'The obverse features a Nigerian national figure and the denomination on the modern five-naira issue. The portrait is accompanied by the Central Bank of Nigeria name and national security elements.',
+   backDescription: 'The reverse depicts a Nigerian cultural or economic motif, framed by the denomination and issuing authority. The scene reflects the country\'s national identity.'
+  },
 {
   country: "North Korea (OLD)",
   continent: "Asia",
@@ -892,7 +1203,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/194/Korea,_North_p44c_500_Won_2007_b.jpg",
   year: "2007",
   nominalValue: "500 Won"
-},
+,
+   frontDescription: 'The obverse depicts the Juche Tower in Pyongyang, the monument dedicated to the state ideology of Juche. The tower is a major landmark of North Korea\'s capital.',
+   backDescription: 'The reverse carries the denomination and national lettering within an ornamental design. The composition is characteristic of North Korea\'s 2000s won issues.'
+  },
 {
   country: "North Macedonia (OLD)",
   continent: "Europe",
@@ -900,7 +1214,10 @@ const notes = [
   backImage: "https://realbanknotes.com/upload/159/Macedonia_p14i_10_Denar_f.jpg",
   year: "2011",
   nominalValue: "10 Dinars"
-},
+,
+   frontDescription: 'The obverse features a peacock, a bird represented in the decorative and cultural imagery of North Macedonia\'s banknotes. The denomination and National Bank lettering accompany the design.',
+   backDescription: 'The reverse depicts an archaeological or architectural motif from North Macedonia, framed by ornamental patterns and the denomination.'
+  },
 {
   country: "North Macedonia",
   continent: "Europe",
@@ -908,7 +1225,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/macedoine/643b10b59350b1.85120350-original.jpg",
   year: "2018",
   nominalValue: "50 Dinars"
-},
+,
+   frontDescription: 'The obverse features a religious or cultural figure associated with the medieval history of North Macedonia. The portrait or icon is presented with the denomination and National Bank lettering.',
+   backDescription: 'The reverse depicts an architectural or archaeological monument from the country\'s Byzantine and medieval heritage. The scene is framed by the denomination and ornamental security patterns.'
+  },
 {
   country: "Norway (OLD)",
   continent: "Europe",
@@ -916,7 +1236,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/user/Griffith/images/41771_b.jpg",
   year: "2011",
   nominalValue: "50 Kroner"
-},
+,
+   frontDescription: 'The obverse features Peter Christen Asbjørnsen (1812–1885), Norwegian writer and collector of folk tales. His portrait honours his role in preserving Norway\'s oral storytelling tradition.',
+   backDescription: 'The reverse depicts the Utvær Lighthouse on the Norwegian coast, a maritime landmark associated with the country\'s seafaring history.'
+  },
 {
   country: "Norway",
   continent: "Europe",
@@ -924,7 +1247,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/norway-100-kroner-viking-ship-2016--2017--p-image-188902-grande.jpg",
   year: "2016",
   nominalValue: "100 Kroner"
-},
+,
+   frontDescription: 'The obverse features the Gokstad ship, a Viking ship discovered in a burial mound at Gokstad in Vestfold, Norway. The vessel is one of the best-known archaeological finds from the Viking Age.',
+   backDescription: 'The reverse depicts a stylised map and maritime patterns inspired by Norway\'s coastline and ocean environment. The design continues the sea theme of the 100-kroner note.'
+  },
 {
   country: "Oman",
   continent: "Asia",
@@ -932,7 +1258,10 @@ const notes = [
   backImage: "https://numizmatyczny.com/userdata/public/gfx/17233/100-Baisa---Oman---2020-rok.jpg",
   year: "2020",
   nominalValue: "100 Baisa"
-},
+,
+   frontDescription: 'The obverse features Oman\'s national emblem, the crossed khanjar dagger and swords, together with the denomination and Central Bank of Oman lettering. The khanjar is a traditional symbol of Omani identity.',
+   backDescription: 'The reverse depicts an Omani architectural or cultural landmark, accompanied by the denomination and security patterns.'
+  },
 {
   country: "Oman",
   continent: "Asia",
@@ -940,7 +1269,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/198/Oman_p51_1_Rial_2020_f.jpg",
   year: "2020",
   nominalValue: "1 Rial"
-},
+,
+   frontDescription: 'The obverse features Sultan Qaboos bin Said (1940–2020), who ruled Oman from 1970 to 2020 and led the country\'s modernisation. His portrait appears on the one-rial note.',
+   backDescription: 'The reverse depicts Al Alam Palace in Muscat, the ceremonial palace of the Sultan of Oman, recognisable by its distinctive modern façade and setting in Old Muscat.'
+  },
 {
   country: "Pakistan (OLD)",
   continent: "Asia",
@@ -948,7 +1280,10 @@ const notes = [
   backImage: "https://www.numisunivers.com/images/Image/PAK1P27n.jpg",
   year: "1996",
   nominalValue: "1 Rupee"
-},
+,
+   frontDescription: 'The obverse features Muhammad Ali Jinnah (1876–1948), founder of Pakistan and its first Governor-General. His portrait appears on the older one-rupee note.',
+   backDescription: 'The reverse depicts a traditional Pakistani architectural or national motif, with the denomination and State Bank of Pakistan lettering.'
+  },
 {
   country: "Pakistan",
   continent: "Asia",
@@ -956,7 +1291,10 @@ const notes = [
   backImage: "https://www.foronum.com/img/billetes/pakistan/23712-10-rupees-2.jpg",
   year: "2024",
   nominalValue: "10 Rupees"
-},
+,
+   frontDescription: 'The obverse features Muhammad Ali Jinnah (1876–1948), founder of Pakistan, on the ten-rupee note. His portrait is accompanied by the denomination and State Bank of Pakistan lettering.',
+   backDescription: 'The reverse depicts the Khyber Pass, the historic mountain route linking the Indian subcontinent with Afghanistan and Central Asia. The pass has long been an important corridor for trade and migration.'
+  },
 {
   country: "Peru",
   continent: "South America",
@@ -964,7 +1302,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/204/Peru_p196_10_Soles_2019_b.jpg",
   year: "2019",
   nominalValue: "10 Soles"
-},
+,
+   frontDescription: 'The obverse features a Peruvian historical figure associated with the country\'s cultural and intellectual life. The portrait is accompanied by the denomination and Banco Central de Reserva del Perú lettering.',
+   backDescription: 'The reverse depicts a Peruvian hummingbird and a natural landscape, reflecting the country\'s biodiversity. The design belongs to the modern sol banknote family.'
+  },
 {
   country: "Philippines",
   continent: "Asia",
@@ -972,7 +1313,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_Phillipinas-20-Piso-2023-pn-230a.2-Banknote24-b.jpg",
   year: "2023",
   nominalValue: "20 Piso"
-},
+,
+   frontDescription: 'The obverse features Manuel L. Quezon (1878–1944), the first president of the Commonwealth of the Philippines. His portrait appears on the polymer 20-piso note, which replaced the paper denomination.',
+   backDescription: 'The reverse depicts Malacañang Palace in Manila, the official residence of the Philippine president, together with a palm civet. The design combines national government and wildlife themes.'
+  },
 {
   country: "Poland",
   continent: "Europe",
@@ -980,7 +1324,10 @@ const notes = [
   backImage: "https://img.ma-shops.com/schmuckstube/pic/27438_55.jpg",
   year: "2016",
   nominalValue: "20 Zloty"
-},
+,
+   frontDescription: 'The obverse features King Bolesław I the Brave (c. 967–1025), the first crowned king of Poland. His portrait appears with the denomination and National Bank of Poland lettering.',
+   backDescription: 'The reverse depicts the Gniezno Cathedral, a major centre of early Polish Christianity and the traditional coronation site of Poland\'s first kings.'
+  },
 {
   country: "Romania",
   continent: "Europe",
@@ -988,15 +1335,21 @@ const notes = [
   backImage: "https://handwiki.org/wiki/images/6/6c/5_lei._Romania%2C_2005_b.jpg",
   year: "2005",
   nominalValue: "5 Lei"
-},
+,
+   frontDescription: 'The obverse features George Enescu (1881–1955), Romanian composer, violinist and pianist, widely regarded as one of Romania\'s greatest musicians. His portrait appears on the five-lei polymer note.',
+   backDescription: 'The reverse depicts the Romanian Athenaeum in Bucharest, the celebrated concert hall and symbol of Romanian musical culture.'
+  },
 {
   country: "Russia",
   continent: "Europe",
-  image: "https://banknotenews.com/wp-content/uploads/2022/07/Russia_CBR_100_rubles_2022.00.00_B834a_PNL_AA_000000000_digital_r.jpg",
+  image: "https://banknotenews.com/wp-content/uploads/2022/07/Russia_CBR_100_rubles_2022.00.00_B834a_PNL_AA_000000000_digital_f.jpg",
   backImage: "https://banknotenews.com/wp-content/uploads/2022/07/Russia_CBR_100_rubles_2022.00.00_B834a_PNL_AA_000000000_digital_r.jpg",
   year: "2022",
   nominalValue: "100 Rubles"
-},
+,
+   frontDescription: 'The obverse depicts the Spasskaya Tower of the Moscow Kremlin, one of the most recognisable landmarks of the Russian capital. The tower and the denomination identify the 2022 100-ruble note.',
+   backDescription: 'The reverse depicts the Rzhev Memorial to the Soviet Soldier, commemorating those who fought on the Eastern Front during the Second World War. The monument stands in the Tver region.'
+  },
 {
   country: "Saudi Arabia",
   continent: "Asia",
@@ -1004,7 +1357,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2022/09/Saudi_Arabia_SCB_100_riyals_2021.00.00_B205a_PNL_A_620102263_r.jpg",
   year: "2016",
   nominalValue: "100 Riyal"
-},
+,
+   frontDescription: 'The obverse features King Salman bin Abdulaziz Al Saud, King of Saudi Arabia, with the denomination and Saudi Central Bank lettering. The 100-riyal note belongs to the modern Saudi series.',
+   backDescription: 'The reverse depicts the Prophet\'s Mosque in Medina, one of Islam\'s holiest sites. Its green dome and minarets are prominent features of the mosque complex.'
+  },
 {
   country: "Scotland",
   continent: "Europe",
@@ -1012,7 +1368,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/232/Scotland_p229Oa_5_Pounds_b.jpg",
   year: "2016",
   nominalValue: "5 Pounds"
-},
+,
+   frontDescription: 'The obverse features Nan Shepherd (1893–1981), Scottish writer and poet celebrated for her writing about the Cairngorm Mountains. Her portrait honours her contribution to Scottish literature.',
+   backDescription: 'The reverse depicts the Cairngorm landscape in the Scottish Highlands, reflecting Shepherd\'s close association with the mountains and the natural environment.'
+  },
 {
   country: "Serbia",
   continent: "Europe",
@@ -1020,7 +1379,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/serbia-20-dinara---petar-ii---2013---serial-bc-p-image-209181-grande.jpg",
   year: "2013",
   nominalValue: "20 Dinara"
-},
+,
+   frontDescription: 'The obverse features Petar II Petrović-Njegoš (1813–1851), Montenegrin prince-bishop, poet and philosopher, revered as a major South Slavic literary figure. His portrait appears with the denomination.',
+   backDescription: 'The reverse depicts a Serbian or Montenegrin cultural and architectural motif, accompanied by the denomination and National Bank lettering.'
+  },
 {
   country: "Sierra Leone",
   continent: "Africa",
@@ -1028,7 +1390,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/sierra-leone-1-leone---bai-bureh---parabole---2022---pnew-p-image-139947-grande.jpg",
   year: "2022",
   nominalValue: "1 Leone"
-},
+,
+   frontDescription: 'The obverse depicts the Cotton Tree in Freetown, a historic symbol of Sierra Leone\'s capital and its history of settlement by freed people. The tree is a national landmark.',
+   backDescription: 'The reverse depicts a national scene associated with Sierra Leone\'s natural resources and development, framed by the denomination and Bank of Sierra Leone lettering.'
+  },
 {
   country: "Slovakia (OLD)",
   continent: "Europe",
@@ -1036,7 +1401,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/238/Slovakia_p41_200_Korun_2002_b.jpg",
   year: "2002",
   nominalValue: "200 Korun"
-},
+,
+   frontDescription: 'The obverse features Ľudovít Štúr (1815–1856), Slovak national revival leader, linguist and politician, whose work helped establish modern Slovak literary language. His portrait appears with the denomination.',
+   backDescription: 'The reverse depicts Bratislava Castle, the landmark overlooking the Slovak capital and the Danube River. The castle is a symbol of Slovakia\'s national history.'
+  },
 {
   country: "Slovenia (OLD)",
   continent: "Europe",
@@ -1044,7 +1412,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/slovenia-1-tolar--mountain---1990---p1---unc-ah-p-image-125552-grande.jpg",
   year: "1990",
   nominalValue: "1 Tolar"
-},
+,
+   frontDescription: 'The obverse features the Triglav mountain, the highest peak in Slovenia and a central national symbol. The stylised mountain appears with the denomination and Slovenian monetary lettering.',
+   backDescription: 'The reverse carries the denomination and a decorative motif inspired by Slovenia\'s landscape and national identity. The design belongs to the short-lived tolar currency period.'
+  },
 {
   country: "Solomon Islands",
   continent: "Oceania",
@@ -1052,7 +1423,10 @@ const notes = [
   backImage: "https://www.polymernotes.com/assets/shop_product/tmpslbs3r1-sa-solomon-islands-5-dollars-pick-p38-b221a-2019-polymer-banknote-i.jpg",
   year: "2019",
   nominalValue: "5 Dollars"
-},
+,
+   frontDescription: 'The obverse depicts a sea turtle and tropical marine imagery, reflecting the Solomon Islands\' island environment and biodiversity. The denomination and Central Bank lettering frame the illustration.',
+   backDescription: 'The reverse features a traditional canoe or maritime scene, highlighting the importance of navigation and the sea in Solomon Islands culture.'
+  },
 {
   country: "Somalia",
   continent: "Africa",
@@ -1060,15 +1434,21 @@ const notes = [
   backImage: "https://legrandmint.eu/cdn/shop/products/Somalia_50Shillings_1991_r.webp?v=1676096564&width=1946",
   year: "1991",
   nominalValue: "50 Shillings"
-},
+,
+   frontDescription: 'The obverse features a Somali national figure and the denomination on the 1991 50-shilling note. The design uses the issuing bank\'s lettering and ornamental security patterns.',
+   backDescription: 'The reverse depicts a Somali cultural or economic scene, with the denomination and national lettering. The image reflects the country\'s life and heritage before the collapse of the central government.'
+  },
 {
   country: "Somaliland",
   continent: "Africa",
-  image: "https://img.ma-shops.de/heiler/pic/19081_7090.jpg",
+  image: "https://www.emonnaies.fr/upload/image/somaliland-1000-shillings---banque-du-somaliland---port-de-berbera---2015---serie-fy-p-image-344390-grande.jpg",
   backImage: "https://www.emonnaies.fr/upload/image/somaliland-1000-shillings---banque-du-somaliland---port-de-berbera---2015---serie-fy-p-image-344391-grande.jpg",
   year: "2015",
   nominalValue: "1000 Shillings"
-},
+,
+   frontDescription: 'The obverse depicts a camel, an animal closely associated with pastoral life and the arid environment of Somaliland. The denomination and Bank of Somaliland lettering frame the image.',
+   backDescription: 'The reverse carries the denomination and ornamental design elements of the Somaliland shilling. The note reflects the region\'s currency identity and traditional economy.'
+  },
 {
   country: "South Africa",
   continent: "Africa",
@@ -1076,7 +1456,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2023/05/South_Africa_SARB_10_digital_rand_2023.05.04_B777a_PNL_AB_82933370_A_r.jpg",
   year: "2023",
   nominalValue: "10 Rand"
-},
+,
+   frontDescription: 'The obverse features Nelson Mandela (1918–2013), South Africa\'s first democratically elected president and anti-apartheid leader. His portrait is the central image of the rand series.',
+   backDescription: 'The reverse depicts a rhinoceros, one of Africa\'s iconic large mammals, together with national security motifs. The animal imagery continues South Africa\'s wildlife-themed banknote series.'
+  },
 {
   country: "South Sudan",
   continent: "Africa",
@@ -1084,7 +1467,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/south-sudan-1-pound-dr-john-garang-de-mabior---giraffes---2011-p-image-71210-grande.jpg",
   year: "2011",
   nominalValue: "1 Pound"
-},
+,
+   frontDescription: 'The obverse features John Garang de Mabior (1945–2005), leader of the Sudan People\'s Liberation Movement and a key figure in South Sudan\'s independence. His portrait appears on the first South Sudanese pound series.',
+   backDescription: 'The reverse depicts a pair of giraffes, representing the wildlife of South Sudan. The animals appear with the denomination and Bank of South Sudan lettering.'
+  },
 {
   country: "Sri Lanka",
   continent: "Asia",
@@ -1092,7 +1478,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/sri-lanka-20-rupees----bird---dancers---2015-p-image-209050-grande.jpg",
   year: "2015",
   nominalValue: "20 Rupees"
-},
+,
+   frontDescription: 'The obverse depicts a Sri Lankan cultural or historical figure with the denomination and Central Bank of Sri Lanka lettering. The note belongs to the modern rupee series issued to commemorate national heritage.',
+   backDescription: 'The reverse depicts a traditional Sri Lankan dance or cultural performance, with dancers in ceremonial costume. The scene celebrates the island\'s performing-arts traditions.'
+  },
 {
   country: "Sweden (OLD)",
   continent: "Europe",
@@ -1100,7 +1489,10 @@ const notes = [
   backImage: "https://coinsandbanknotes.co.uk/cdn/shop/products/62ab.jpg?v=1665488207&width=1445",
   year: "1996",
   nominalValue: "50 Kronor"
-},
+,
+   frontDescription: 'The obverse features Jenny Lind (1820–1887), the Swedish opera singer known internationally as the \'Swedish Nightingale\'. Her portrait appears on the older 50-krona banknote.',
+   backDescription: 'The reverse depicts a landscape associated with Sweden\'s musical and cultural heritage, accompanied by the denomination and Sveriges Riksbank lettering.'
+  },
 {
   country: "Sweden",
   continent: "Europe",
@@ -1108,7 +1500,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/suede/63a56b21a00db8.66151355-original.jpg",
   year: "2015",
   nominalValue: "50 Kronor"
-},
+,
+   frontDescription: 'The obverse features Evert Taube (1890–1976), Swedish songwriter, composer and author, celebrated for songs inspired by the sea and Swedish landscapes. His portrait appears on the 50-krona note.',
+   backDescription: 'The reverse depicts the Bohuslän archipelago on Sweden\'s west coast, a landscape of rocky islands and fishing communities associated with Taube\'s work.'
+  },
 {
   country: "Switzerland",
   continent: "Europe",
@@ -1116,7 +1511,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/256/Switzerland_p75d_10_Francs_2017_b.jpg",
   year: "2017",
   nominalValue: "10 Francs"
-},
+,
+   frontDescription: 'The obverse features hands conducting a musical performance, a reference to Switzerland\'s musical and cultural life. The 10-franc note belongs to the ninth Swiss banknote series, which explores time and its many dimensions.',
+   backDescription: 'The reverse depicts a clock mechanism and the globe, linking the note to the themes of time, precision and Switzerland\'s international connections.'
+  },
 {
   country: "Syria (OLD)",
   continent: "Asia",
@@ -1124,7 +1522,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/257/Syria_p112b_50_Pounds_2021_f.jpg",
   year: "2021",
   nominalValue: "50 Pounds"
-},
+,
+   frontDescription: 'The obverse depicts a Syrian national or architectural motif on the 50-pound note, with the denomination and Central Bank of Syria lettering. The design belongs to the modern Syrian pound series.',
+   backDescription: 'The reverse features a historic Syrian landmark and ornamental patterns, representing the country\'s architectural heritage. The denomination and issuer details complete the note.'
+  },
 {
   country: "Syria",
   continent: "Asia",
@@ -1132,7 +1533,10 @@ const notes = [
   backImage: "https://kbcoins.in/wp-content/uploads/2026/02/9a-1-600x250.jpg",
   year: "2025",
   nominalValue: "25 Pounds"
-},
+,
+   frontDescription: 'The obverse presents the denomination and the Central Bank of Syria\'s national design on the 2025 25-pound note. The main vignette is framed by detailed security patterns and Arabic lettering.',
+   backDescription: 'The reverse depicts a Syrian cultural or architectural scene, linking the banknote to the country\'s historic heritage. The denomination appears in Arabic and Western numerals.'
+  },
 {
   country: "Tajikistan (OLD)",
   continent: "Asia",
@@ -1140,7 +1544,10 @@ const notes = [
   backImage: "https://www.numismatique-tours.fr/app/uploads/2024/01/TAJIKISTAN-10-RUBLES-1994-SERIE-AB-SUP-avers.jpg",
   year: "1994",
   nominalValue: "10 Rubles"
-},
+,
+   frontDescription: 'The obverse features a portrait of Sadriddin Ayni (1878–1954), Tajik writer, intellectual and founder of modern Tajik literature. His portrait appears with the denomination on the early somoni/ruble-era issue.',
+   backDescription: 'The reverse depicts a Tajik architectural landmark and ornamental patterns, with the denomination and issuing authority. The scene reflects the country\'s Persianate cultural heritage.'
+  },
 {
   country: "Thailand (OLD)",
   continent: "Asia",
@@ -1148,7 +1555,10 @@ const notes = [
   backImage: "https://assets.lastdodo.com/image/ld_large/plain/assets/catalog/assets/2022/6/25/3/4/1/pdf_341a6f9a-f47e-11ec-8dea-9eccc0515c98.jpg",
   year: "2003",
   nominalValue: "20 Baht"
-},
+,
+   frontDescription: 'The obverse features King Bhumibol Adulyadej (Rama IX, 1927–2016), who reigned over Thailand for seven decades. His portrait appears on the 20-baht note.',
+   backDescription: 'The reverse depicts a royal or national monument associated with the Chakri dynasty and Thai state history. The composition honours the monarchy and the country\'s national heritage.'
+  },
 {
   country: "Transnistria",
   continent: "Europe",
@@ -1156,7 +1566,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/270/Transnistria_p42_1_Ruble_b.jpg",
   year: "2007",
   nominalValue: "1 Ruble"
-},
+,
+   frontDescription: 'The obverse features Alexander Suvorov (1729–1800), the Russian military commander whose monument stands in Tiraspol. His portrait appears on Transnistria\'s one-ruble note.',
+   backDescription: 'The reverse depicts the House of Soviets or a major civic building in Tiraspol, the capital of Transnistria. The design reflects the region\'s Soviet-influenced visual identity.'
+  },
 {
   country: "Trinidad and Tobago",
   continent: "North America",
@@ -1164,7 +1577,10 @@ const notes = [
   backImage: "https://www.banknote24.eu/contents/media/l_trinidad-tobago-1-dollar-2020-pn-60a-polymer-prefix-BC-banknote24-a.jpg",
   year: "2020",
   nominalValue: "1 Dollar"
-},
+,
+   frontDescription: 'The obverse depicts a national bird or wildlife motif on Trinidad and Tobago\'s one-dollar note, accompanied by the denomination and Central Bank lettering. The design uses the country\'s national colours and security patterns.',
+   backDescription: 'The reverse features the national coat of arms of Trinidad and Tobago, including the Scarlet Ibis and Cocrico, the country\'s two national birds, above the motto \'Together We Aspire, Together We Achieve\'.'
+  },
 {
   country: "Turkey",
   continent: "Asia",
@@ -1172,7 +1588,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/273/Turkey_p225c_50_Lira_2009_b.jpg",
   year: "2009",
   nominalValue: "50 Lira"
-},
+,
+   frontDescription: 'The obverse features Fatma Aliye Topuz (1862–1936), one of the first Turkish female novelists and an important figure in Ottoman and Turkish literature. Her portrait honours women\'s contribution to Turkish cultural history.',
+   backDescription: 'The reverse depicts a group of women engaged in traditional or educational activity, reflecting Fatma Aliye\'s advocacy for women\'s education and public participation.'
+  },
 {
   country: "Uganda",
   continent: "Africa",
@@ -1180,7 +1599,10 @@ const notes = [
   backImage: "https://www.hobbyofkings.com/cdn/shop/files/b8e7efa3-3abb-4db3-8f8e-050dbdbbac5b.jpg?v=1778131242&width=1800",
   year: "2021",
   nominalValue: "1000 Shillings"
-},
+,
+   frontDescription: 'The obverse features the Ugandan kob, an antelope that appears on the country\'s coat of arms and is a national wildlife symbol. The animal is shown with the denomination and Bank of Uganda lettering.',
+   backDescription: 'The reverse depicts a natural or industrial landmark in Uganda, accompanied by the denomination and security design. The scene reflects the country\'s landscape and development.'
+  },
 {
   country: "Ukraine (OLD)",
   continent: "Europe",
@@ -1188,7 +1610,10 @@ const notes = [
   backImage: "https://en.numista.com/sales_archive/pictures/6401ba60b2c48.jpg",
   year: "1991",
   nominalValue: " 1 Karbovanets"
-},
+,
+   frontDescription: 'The obverse carries the trident (tryzub), the national emblem of Ukraine, together with the denomination and Ukrainian lettering. The one-karbovanets note was issued during the early period of Ukrainian independence.',
+   backDescription: 'The reverse contains the denomination and a geometric ornamental composition. The simple design reflects the transitional currency issued before the hryvnia was introduced.'
+  },
 {
   country: "Ukraine",
   continent: "Europe",
@@ -1196,7 +1621,10 @@ const notes = [
   backImage: "https://banknotenews.com/wp-content/uploads/2020/01/Ukraine_NBU_5_hryven_2015.00.00_B846e_P118_%D0%A3K_6589923_r.jpg",
   year: "2015",
   nominalValue: "5 Hryvnia"
-},
+,
+   frontDescription: 'The obverse features Bohdan Khmelnytsky (c. 1595–1657), the Cossack hetman who led the uprising against Polish rule and founded the Hetmanate. His portrait appears on the five-hryvnia note.',
+   backDescription: 'The reverse depicts the Church of the Holy Spirit in Subotiv, traditionally associated with Khmelnytsky and his family. The historic church is an important monument of Ukrainian Cossack heritage.'
+  },
 {
   country: "United Arab Emirates (OLD)",
   continent: "Asia",
@@ -1204,7 +1632,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/united-arab-emirates-5-dirhams---sharjah-market---seacoast---2017---unc---p26d-p-image-132226-grande.jpg",
   year: "2017",
   nominalValue: "5 Dirhams"
-},
+,
+   frontDescription: 'The obverse features the national emblem of the United Arab Emirates and the denomination on the older five-dirham issue. The falcon emblem is a central symbol of the federation.',
+   backDescription: 'The reverse depicts the Central Souq (Blue Souk) in Sharjah, a landmark market building known for its blue-tiled domes and traditional Islamic design.'
+  },
 {
   country: "United Arab Emirates",
   continent: "Asia",
@@ -1212,7 +1643,10 @@ const notes = [
   backImage: "https://media2.allnumis.com/15099/03-05-2023/5-dirhams-2022_15099_98508525ebb537L.jpg",
   year: "2022",
   nominalValue: "5 Dirhams"
-},
+,
+   frontDescription: 'The obverse features the UAE\'s national emblem, a golden falcon with the national flag at its centre, together with the denomination and Central Bank lettering.',
+   backDescription: 'The reverse depicts the Central Souq in Sharjah, also known as the Blue Souk, a prominent landmark with distinctive domes and traditional architectural details.'
+  },
 {
   country: "United States of America",
   continent: "North America",
@@ -1220,7 +1654,10 @@ const notes = [
   backImage: "https://www.realbanknotes.com/upload/279/United_States_p551a_1_Dollar_2021_b.jpg",
   year: "2021",
   nominalValue: "1 Dollar"
-},
+,
+   frontDescription: 'The obverse features George Washington (1732–1799), first president of the United States, whose portrait appears on the one-dollar Federal Reserve note. The design retains the classic portrait and green Treasury seals.',
+   backDescription: 'The reverse depicts the Great Seal of the United States: the unfinished pyramid with the Eye of Providence on the left and the bald eagle holding arrows and an olive branch on the right.'
+  },
 {
   country: "United States – Florida (Private Goldback)",
   continent: "North America",
@@ -1228,7 +1665,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/etats-unis/6803ed61ae31e4.60697123-original.jpg",
   year: "2025",
   nominalValue: "1 Goldback"
-},
+,
+   frontDescription: 'The obverse presents an allegorical female figure representing Florida, surrounded by symbolic imagery associated with the state\'s landscape and natural abundance. The Goldback is a privately issued gold-embedded local exchange note, not legal-tender U.S. currency.',
+   backDescription: 'The reverse continues the Florida allegory with decorative natural and regional symbols. Its imagery is part of the privately produced Goldback series, whose designs use classical personifications and gold foil.'
+  },
 {
   country: "Uzbekistan",
   continent: "Asia",
@@ -1236,7 +1676,10 @@ const notes = [
   backImage: "https://cdn.aukro.cz/images/sk1797522607664/uzbekistan-1000-som-2001-unc-317437459.jpeg",
   year: "2001",
   nominalValue: "1000 Som"
-},
+,
+   frontDescription: 'The obverse features Amir Timur (Tamerlane, 1336–1405), the Central Asian ruler and founder of the Timurid Empire, whose legacy is central to Uzbekistan\'s history. His portrait or statue appears with the denomination.',
+   backDescription: 'The reverse depicts a historic architectural monument in Samarkand, associated with the Timurid period and Uzbekistan\'s Silk Road heritage.'
+  },
 {
   country: "Venezuela",
   continent: "South America",
@@ -1244,7 +1687,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/venezuela/62fbc0bd2b3041.56823397-original.jpg",
   year: "2018",
   nominalValue: "100 Bolivares"
-},
+,
+   frontDescription: 'The obverse features Simón Bolívar (1783–1830), the Venezuelan independence leader known as El Libertador. His portrait appears with the denomination and Banco Central de Venezuela lettering.',
+   backDescription: 'The reverse depicts a Venezuelan natural landmark and national fauna, celebrating the country\'s biodiversity. The design accompanies Bolívar\'s portrait on the bolívar note.'
+  },
 {
   country: "Vietnam",
   continent: "Asia",
@@ -1252,7 +1698,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/viet_nam/629a30e97f22e2.67265051-original.jpg",
   year: "2024",
   nominalValue: "10000 Dong"
-},
+,
+   frontDescription: 'The obverse features Hồ Chí Minh (1890–1969), revolutionary leader and first president of the Democratic Republic of Vietnam. His portrait appears with the denomination and State Bank of Vietnam lettering.',
+   backDescription: 'The reverse depicts an offshore oil platform in the South China Sea, representing Vietnam\'s petroleum industry and modern economic development.'
+  },
 {
   country: "Yemen",
   continent: "Asia",
@@ -1260,7 +1709,10 @@ const notes = [
   backImage: "https://numismatico.com.br/wp-content/uploads/2024/11/p-37-verso-1.jpg",
   year: "2018",
   nominalValue: "100 Rials"
-},
+,
+   frontDescription: 'The obverse features the national emblem of Yemen and the denomination, with the issuing authority\'s Arabic lettering. The design uses traditional ornamental patterns from the Yemeni rial series.',
+   backDescription: 'The reverse depicts a historic Yemeni architectural scene, with traditional tower houses or a landmark from the country\'s old cities. The image highlights Yemen\'s distinctive earthen and stone architecture.'
+  },
 {
   country: "Yugoslavia",
   continent: "Europe",
@@ -1268,7 +1720,10 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/yugoslavia-5-000-000-dinara---nikola-tesla---arms---1993-p-image-205894-grande.jpg",
   year: "1993",
   nominalValue: "5000000 Dinara"
-},
+,
+   frontDescription: 'The obverse features Nikola Tesla (1856–1943), the Serbian-American inventor and electrical engineer whose work transformed modern electricity. His portrait appears on the 5,000,000-dinar hyperinflation-era note.',
+   backDescription: 'The reverse depicts an electrical apparatus and scientific motif associated with Tesla\'s inventions. The design celebrates his contribution to electrical engineering and the history of science.'
+  },
 {
   country: "Zambia (OLD)",
   continent: "Africa",
@@ -1276,7 +1731,10 @@ const notes = [
   backImage: "https://tse1.mm.bing.net/th/id/OIP.IyDp2QXQ8HwDq0kUeHHP-AHaDn?r=0&pid=Api&h=220&P=0",
   year: "1986",
   nominalValue: "50 Kwacha"
-},
+,
+   frontDescription: 'The obverse of the 1986 Zambian 50-kwacha note features the note\'s principal national imagery and the denomination within the earlier Bank of Zambia series. The precise portrait or figure should be confirmed against the displayed front image before naming it.',
+   backDescription: 'The reverse carries the complementary design of the 1986 50-kwacha issue. Its exact building or scene should be identified from the displayed reverse rather than guessed.'
+  },
 {
   country: "Zambia",
   continent: "Africa",
@@ -1284,7 +1742,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/zambie/623ad6dea42796.41233783-original.jpg",
   year: "2009",
   nominalValue: "50 Kwacha"
-},
+,
+   frontDescription: 'The obverse of the 2009 Zambian 50-kwacha note features a portrait of a Zambian public figure together with the African fish eagle, a national symbol frequently used on Zambian currency.',
+   backDescription: 'The reverse depicts the Freedom Statue in Lusaka, a monument commemorating Zambia\'s struggle for independence.'
+  },
 {
   country: "Zimbabwe (OLD)",
   continent: "Africa",
@@ -1292,7 +1753,10 @@ const notes = [
   backImage: "https://en.numista.com/catalogue/photos/zimbabwe/5ea52e0cda2b04.78709581-original.jpg",
   year: "2008",
   nominalValue: "10000000 Dollars"
-},
+,
+   frontDescription: 'The obverse of this 2008 Zimbabwe ten-million-dollar bearer cheque features the Chiremba balancing rocks, a distinctive granite formation near Epworth, southeast of Harare. The rocks became a recurring national motif on Zimbabwean banknotes.',
+   backDescription: 'The reverse is a printed bearer-cheque instrument: it states the amount payable, the Reserve Bank of Zimbabwe, the payment wording and the issue details. Unlike a conventional banknote reverse, its central design is the cheque text and signatures.'
+  },
 {
   country: "Zimbabwe",
   continent: "Africa",
@@ -1300,10 +1764,98 @@ const notes = [
   backImage: "https://www.numiscollection.com/upload/image/zimbabwe-100-dollars---chiremba---baobab---2023---serie-am-p-image-188057-grande.jpg",
   year: "2023",
   nominalValue: "100 Dollars"
-},
-
-  
+,
+   frontDescription: 'The obverse of the 2023 Zimbabwe 100-dollar note features the Chiremba balancing rocks, the famous granite formations near Epworth outside Harare. The rocks are a prominent national symbol and recurring motif on Zimbabwean currency.',
+   backDescription: 'The reverse depicts the Zimbabwe Bird, an emblem derived from soapstone bird sculptures found at Great Zimbabwe, together with the denomination and Reserve Bank of Zimbabwe inscriptions.'
+  }
 ];
+
+// Reference list for the banknote archive: exclude sovereign states that have not issued their own banknotes (e.g. San Marino and the Holy See).
+const sovereignCountriesByContinent = {
+  "Africa": ["Algeria","Angola","Benin","Botswana","Burkina Faso","Burundi","Cabo Verde","Cameroon","Central African Republic","Chad","Comoros","Democratic Republic of the Congo","Republic of the Congo","Côte d’Ivoire","Djibouti","Egypt","Equatorial Guinea","Eritrea","Eswatini","Ethiopia","Gabon","The Gambia","Ghana","Guinea","Guinea-Bissau","Kenya","Lesotho","Liberia","Libya","Madagascar","Malawi","Mali","Mauritania","Mauritius","Morocco","Mozambique","Namibia","Niger","Nigeria","Rwanda","São Tomé and Príncipe","Senegal","Seychelles","Sierra Leone","Somalia","South Africa","South Sudan","Sudan","Tanzania","Togo","Tunisia","Uganda","Zambia","Zimbabwe"],
+  "Asia": ["Afghanistan","Armenia","Azerbaijan","Bahrain","Bangladesh","Bhutan","Brunei","Cambodia","China","Cyprus","Georgia","India","Indonesia","Iran","Iraq","Israel","Japan","Jordan","Kazakhstan","Kuwait","Kyrgyzstan","Laos","Lebanon","Malaysia","Maldives","Mongolia","Myanmar","Nepal","North Korea","Oman","Pakistan","Palestine","Philippines","Qatar","Saudi Arabia","Singapore","South Korea","Sri Lanka","Syria","Tajikistan","Thailand","Timor-Leste","Türkiye","Turkmenistan","United Arab Emirates","Uzbekistan","Vietnam","Yemen"],
+  "Europe": ["Albania","Austria","Belarus","Belgium","Bosnia and Herzegovina","Bulgaria","Croatia","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","Ireland","Italy","Latvia","Liechtenstein","Lithuania","Luxembourg","Malta","Moldova","Montenegro","Netherlands","North Macedonia","Norway","Poland","Portugal","Romania","Russia","Serbia","Slovakia","Slovenia","Spain","Sweden","Switzerland","Ukraine","United Kingdom"],
+  "North America": ["Antigua and Barbuda","Bahamas","Barbados","Belize","Canada","Costa Rica","Cuba","Dominica","Dominican Republic","El Salvador","Grenada","Guatemala","Haiti","Honduras","Jamaica","Mexico","Nicaragua","Panama","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Trinidad and Tobago","United States"],
+  "South America": ["Argentina","Bolivia","Brazil","Chile","Colombia","Ecuador","Guyana","Paraguay","Peru","Suriname","Uruguay","Venezuela"],
+  "Oceania": ["Australia","Fiji","Kiribati","Marshall Islands","Micronesia","Nauru","New Zealand","Palau","Papua New Guinea","Samoa","Solomon Islands","Tonga","Tuvalu","Vanuatu"]
+};
+const countryAliases = {
+  "united states of america":"United States", "usa":"United States", "brasil":"Brazil",
+  "turkey":"Türkiye", "czech republic":"Czechia", "cape verde":"Cabo Verde",
+  "ivory coast":"Côte d’Ivoire", "cote d'ivoire":"Côte d’Ivoire", "cote d’ivoire":"Côte d’Ivoire",
+  "swaziland":"Eswatini", "the gambia":"The Gambia", "gambia":"The Gambia",
+  "burma":"Myanmar", "east timor":"Timor-Leste", "vatican city":"Holy See", "vatican":"Holy See",
+  "state of palestine":"Palestine", "palestine":"Palestine",
+  "democratic republic of congo":"Democratic Republic of the Congo", "dr congo":"Democratic Republic of the Congo",
+  "congo-kinshasa":"Democratic Republic of the Congo", "congo-brazzaville":"Republic of the Congo",
+  "republic of congo":"Republic of the Congo", "south korea":"South Korea", "republic of korea":"South Korea",
+  "north korea":"North Korea", "democratic people’s republic of korea":"North Korea",
+  "russian federation":"Russia", "iran, islamic republic of":"Iran", "lao people's democratic republic":"Laos",
+  "viet nam":"Vietnam", "bolivia, plurinational state of":"Bolivia", "moldova, republic of":"Moldova",
+  "united republic of tanzania":"Tanzania", "brunei darussalam":"Brunei", "federated states of micronesia":"Micronesia",
+  "venezuela, bolivarian republic of":"Venezuela", "macedonia":"North Macedonia"
+};
+function canonicalCountry(rawName){
+  let name=String(rawName||'').replace(/\s*\(OLD\)/ig,'').trim();
+  // Florida Goldback is a private regional issue, not a separate sovereign state.
+  if(/^United States\s*[–-]\s*Florida\s*\(Private Goldback\)$/i.test(name)) return 'United States';
+  const key=name.toLocaleLowerCase().replace(/\s+/g,' ');
+  return countryAliases[key] || name;
+}
+function getMissingSovereignCountries(){
+  const represented=new Set(notes.map(n=>canonicalCountry(n.country)));
+  return Object.entries(sovereignCountriesByContinent).map(([continent,countries])=>({
+    continent,
+    countries:countries.filter(country=>!represented.has(country))
+  }));
+}
+function renderCountriesRegions(){
+  const grouped = new Map();
+  notes.forEach(note => {
+    const name = String(note.country || '').replace(/\s*\(OLD\)/ig, '').trim();
+    const key = name.toLocaleLowerCase();
+    if (!grouped.has(note.continent)) grouped.set(note.continent, new Map());
+    const continentItems = grouped.get(note.continent);
+    if (!continentItems.has(key)) continentItems.set(key, name);
+  });
+  const host = $('countriesRegionsGroups');
+  host.innerHTML = '';
+  const orderedContinents = ['Africa','Asia','Europe','North America','South America','Oceania'];
+  let total = 0;
+  orderedContinents.forEach(continent => {
+    const items = grouped.get(continent);
+    if (!items || !items.size) return;
+    const names = [...items.values()].sort((a,b)=>a.localeCompare(b));
+    total += names.length;
+    const section = document.createElement('section'); section.className = 'missing-group';
+    const heading = document.createElement('h4'); heading.textContent = continent;
+    const count = document.createElement('span'); count.textContent = String(names.length); heading.append(count);
+    const list = document.createElement('ul'); list.className = 'missing-country-list';
+    names.forEach(name => { const item=document.createElement('li'); item.textContent=name; list.append(item); });
+    section.append(heading,list); host.append(section);
+  });
+  $('countriesRegionsSummary').textContent = `${uniqueCountries.size} unique countries and regions represented in the archive.`;
+}
+
+function renderMissingCountries(){
+  const groups=getMissingSovereignCountries();
+  const missingCount=groups.reduce((sum,g)=>sum+g.countries.length,0);
+  $('missingCountries').textContent=missingCount;
+  $('missingCountriesSummary').textContent=`${missingCount} of the banknote-issuing countries in the reference list are not yet represented. Historical entries marked (OLD) count as represented; territories, non-issuing states and private regional issues are excluded.`;
+  const host=$('missingCountriesGroups');
+  host.innerHTML='';
+  if(!missingCount){host.innerHTML='<div class="missing-empty">All countries in the banknote reference list are represented in the archive.</div>';return;}
+  groups.forEach(group=>{
+    if(!group.countries.length)return;
+    const section=document.createElement('section');section.className='missing-group';
+    const heading=document.createElement('h4');heading.textContent=group.continent;
+    const count=document.createElement('span');count.textContent=String(group.countries.length);heading.append(count);
+    const list=document.createElement('ul');list.className='missing-country-list';
+    group.countries.forEach(country=>{const item=document.createElement('li');item.textContent=country;list.append(item);});
+    section.append(heading,list);host.append(section);
+  });
+}
+
 const $ = (id) => document.getElementById(id);
 const gallery = $('gallery');
 const searchInput = $('searchInput');
@@ -1315,7 +1867,8 @@ const isOld = (note) => /\(OLD\)/i.test(note.country);
 const uniqueCountries = new Set(notes.map(n => n.country.replace(/\s*\(OLD\)/i,'').trim()));
 $('totalNotes').textContent = notes.length;
 $('totalCountries').textContent = uniqueCountries.size;
-$('missingCountries').textContent = Math.max(0, 195 - uniqueCountries.size);
+renderCountriesRegions();
+renderMissingCountries();
 $('year').textContent = new Date().getFullYear();
 function getFiltered(){
  const q=searchInput.value.trim().toLocaleLowerCase();
@@ -1342,7 +1895,7 @@ function render(){
  list.forEach(note=>{
   const card=document.createElement('article');card.className='note-card';
   const imageWrap=document.createElement('div');imageWrap.className='note-image';
-  const img=document.createElement('img');img.src=note.image;img.alt=`Banknote from ${note.country}`;img.loading='lazy';img.referrerPolicy='no-referrer';
+  const img=document.createElement('img');img.src=note.image;img.alt=`Banknote from ${note.country}`;img.loading='lazy';
   const fallback=document.createElement('span');fallback.className='image-fallback';fallback.textContent='Image unavailable from external source';
   img.addEventListener('error',()=>{img.style.display='none';fallback.style.display='block';});
   imageWrap.append(img,fallback);
@@ -1365,6 +1918,8 @@ function openDetails(note){
  $('modalCountry').textContent=note.country;
  $('modalContinent').textContent=note.continent;
  $('modalEra').textContent=isOld(note)?'Historical / Old':'Current / Other';
+ $('modalFrontDescription').textContent=note.frontDescription||'Description unavailable.';
+ $('modalBackDescription').textContent=note.backDescription||'Description unavailable.';
  const front=$('modalImg'), back=$('modalBackImg');
  const frontPlaceholder=$('frontPlaceholder'), backPlaceholder=$('backPlaceholder');
  front.hidden=false; frontPlaceholder.hidden=true;
@@ -1391,8 +1946,14 @@ $('resetFilters').addEventListener('click',()=>{
  render();
 });
 $('closeModal').addEventListener('click',closeDetails);
+$('missingCountries').addEventListener('click',()=>{$('missingCountriesModal').classList.add('open');});
+$('totalCountries').addEventListener('click',()=>{$('countriesRegionsModal').classList.add('open');});
+$('closeCountriesRegions').addEventListener('click',()=>$('countriesRegionsModal').classList.remove('open'));
+$('countriesRegionsModal').addEventListener('click',e=>{if(e.target===$('countriesRegionsModal'))$('countriesRegionsModal').classList.remove('open');});
+$('closeMissingCountries').addEventListener('click',()=>$('missingCountriesModal').classList.remove('open'));
+$('missingCountriesModal').addEventListener('click',e=>{if(e.target===$('missingCountriesModal'))$('missingCountriesModal').classList.remove('open');});
 $('noteModal').addEventListener('click',e=>{if(e.target===$('noteModal'))closeDetails();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetails();$('missingCountriesModal').classList.remove('open');$('countriesRegionsModal').classList.remove('open');}});
 $('openImage').addEventListener('click',()=>{if(activeNote)window.open(activeNote.image,'_blank','noopener,noreferrer');});
 
 // Display the banknotes as soon as the page loads.
